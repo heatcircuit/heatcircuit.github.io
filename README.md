@@ -23,6 +23,15 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Einrasthilfe: Raster, Ausrichtungslinien, Gleichabstands-Vorschlag mit Bemaßung (Alt = aus)
 - Rahmenauswahl, Strg/Umschalt+Klick, Strg+A, Entf (löscht angeschlossene Bauteile mit), R dreht, Doppelklick/F2 benennt
 
+**Phase 3 – Werte und stationäre Rechnung** (fertig)
+
+- Werte direkt in der Bauteiltabelle eingeben (Komma oder Punkt, z. B. `0,05` oder `1,5e-3`); fehlende Werte sind rot markiert
+- Eigenschaften-Bereich für das gewählte Objekt: Name, Wert, Anfangstemperatur, Fluidrichtung umkehren
+- Strahlung wahlweise linear (fester R) oder nichtlinear (ε, A, Sichtfaktor; exakt mit T⁴)
+- Stationäre Rechnung (Knotenpotentialverfahren, LU-Zerlegung; Picard-Iteration bei nichtlinearer Strahlung) per Knopf oder Strg+Enter
+- Prüfung vor dem Rechnen: fehlende Werte, fehlende Temperaturquelle, Knotengruppen ohne Bezugstemperatur, unbestimmter Fluideintritt
+- Ergebnisse: Temperaturen farbig an den Knoten, Wärmeströme an den Bauteilen, Ergebnistabellen, Energiebilanz
+
 ### Bedienung
 
 | Aktion | Wie |
@@ -31,6 +40,7 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 | Zoom | Mausrad, Knöpfe unten rechts, ⤢ = alles anzeigen |
 | Einrasten aus | Alt gedrückt halten |
 | Abbrechen / Werkzeug beenden | Esc |
+| Stationär berechnen | Strg+Enter |
 
 ## Entwicklung
 

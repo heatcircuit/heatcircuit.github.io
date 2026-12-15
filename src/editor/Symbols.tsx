@@ -18,20 +18,40 @@ interface SelectableProps {
   onPointerDown: (e: React.PointerEvent) => void;
   /** Zusätzliche CSS-Klasse, z. B. "pending" beim Verbinden. */
   extraClass?: string;
+  /** Ergebnistext (z. B. "Q̇ = 12 W"); ersetzt die Wertanzeige. */
+  result?: string;
+}
+
+/** Simulationsergebnis an einem Knoten. */
+export interface NodeResult {
+  text: string;
+  color: string;
 }
 
 function cls(base: string, selected: boolean, extra?: string): string {
   return `sym ${base}${selected ? ' selected' : ''}${extra ? ` ${extra}` : ''}`;
 }
 
-export function NodeSymbol({ node, selected, onPointerDown, extraClass }: { node: ThermalNode } & SelectableProps) {
+export function NodeSymbol({
+  node,
+  selected,
+  onPointerDown,
+  extraClass,
+  nodeResult,
+}: { node: ThermalNode; nodeResult?: NodeResult } & SelectableProps) {
   return (
     <g className={cls('node', selected, extraClass)} onPointerDown={onPointerDown} data-id={node.id}>
       <circle cx={node.x} cy={node.y} r={14} className="hit" />
-      <circle cx={node.x} cy={node.y} r={6} className="node-dot" />
+      {nodeResult && <circle cx={node.x} cy={node.y} r={9} fill={nodeResult.color} className="node-heat" />}
+      <circle cx={node.x} cy={node.y} r={6} className="node-dot" style={nodeResult ? { fill: nodeResult.color } : undefined} />
       <text x={node.x} y={node.y - 13} className="label name" textAnchor="middle">
         {node.name}
       </text>
+      {nodeResult && (
+        <text x={node.x + 10} y={node.y + 20} className="label result" textAnchor="start">
+          {nodeResult.text}
+        </text>
+      )}
     </g>
   );
 }
@@ -47,6 +67,7 @@ export function TwoTerminalSymbol({
   selected,
   onPointerDown,
   extraClass,
+  result,
 }: { el: TwoTerminalElement; a: ThermalNode; b: ThermalNode } & SelectableProps) {
   const color = TYPE_COLORS[el.type];
   const { w, h } = bodySize(el.rotation);
@@ -85,8 +106,8 @@ export function TwoTerminalSymbol({
       <text x={nameX} y={nameY} className="label name" textAnchor={vertical ? 'start' : 'middle'}>
         {el.name}
       </text>
-      <text x={nameX} y={valueY} className="label value" textAnchor={vertical ? 'start' : 'middle'}>
-        {formatValue(el)}
+      <text x={nameX} y={valueY} className={`label ${result ? 'result' : 'value'}`} textAnchor={vertical ? 'start' : 'middle'}>
+        {result ?? formatValue(el)}
       </text>
     </g>
   );
@@ -101,7 +122,7 @@ function Ground({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function OneTerminalSymbol({ el, selected, onPointerDown, extraClass }: { el: OneTerminalElement } & SelectableProps) {
+export function OneTerminalSymbol({ el, selected, onPointerDown, extraClass, result }: { el: OneTerminalElement } & SelectableProps) {
   const { x, y } = el;
   const color = TYPE_COLORS[el.type];
   const pinY = y - ONE_TERMINAL_PIN_OFFSET;
@@ -138,8 +159,8 @@ export function OneTerminalSymbol({ el, selected, onPointerDown, extraClass }: {
       <text x={x + 17} y={y - 2} className="label name">
         {el.name}
       </text>
-      <text x={x + 17} y={y + 11} className="label value">
-        {formatValue(el)}
+      <text x={x + 17} y={y + 11} className={`label ${result ? 'result' : 'value'}`}>
+        {result ?? formatValue(el)}
       </text>
     </g>
   );

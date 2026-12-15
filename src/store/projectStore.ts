@@ -7,6 +7,8 @@
 import { create } from 'zustand';
 import { createEmptyProject } from '../model/factory';
 import type { ElementType, Project } from '../model/types';
+import type { SimIssue } from '../solver/network';
+import type { SteadyResult } from '../solver/steady';
 
 export const HISTORY_LIMIT = 100;
 
@@ -16,6 +18,10 @@ export interface Notice {
   kind: 'info' | 'error';
   text: string;
 }
+
+export type SimulationState =
+  | { kind: 'steady'; project: Project; result: SteadyResult }
+  | { kind: 'failed'; project: Project; issues: SimIssue[] };
 
 export interface ProjectState {
   project: Project;
@@ -28,6 +34,13 @@ export interface ProjectState {
   notice: Notice | null;
   /** Zählt hoch, wenn ein anderes Projekt geladen wird (z. B. für „Ansicht anpassen“). */
   loadId: number;
+
+  /**
+   * Letztes Simulationsergebnis. `project` ist der Projektstand, mit dem
+   * gerechnet wurde – weicht er vom aktuellen ab, ist das Ergebnis veraltet.
+   */
+  simulation: SimulationState | null;
+  setSimulation: (s: SimulationState | null) => void;
 
   /** Beim Verbinden: zuerst angeklickter Knoten (id), sonst null. */
   connectFrom: string | null;
@@ -60,6 +73,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   loadId: 0,
 
   connectFrom: null,
+  simulation: null,
+  setSimulation: (simulation) => set({ simulation }),
 
   commit: (mutate, options) => {
     const { project, past } = get();
@@ -97,6 +112,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
       dirty: options?.dirty ?? false,
       selection: [],
       connectFrom: null,
+      simulation: null,
       loadId: s.loadId + 1,
     })),
 

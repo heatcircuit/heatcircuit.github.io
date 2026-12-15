@@ -4,6 +4,8 @@ import { validateProject } from './model/validate';
 import { BottomPanel } from './panels/BottomPanel';
 import { ComponentTable, IssuesList } from './panels/ComponentTable';
 import { MenuBar } from './panels/MenuBar';
+import { PropertiesPanel } from './panels/PropertiesPanel';
+import { runSteady } from './store/simulationActions';
 import { Toolbar } from './panels/Toolbar';
 import { saveProjectToFile } from './store/fileActions';
 import { ELEMENT_INFO } from './model/types';
@@ -46,6 +48,12 @@ export function App() {
       if (mod && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         fileInputRef.current?.click();
+        return;
+      }
+      if (mod && e.key === 'Enter') {
+        e.preventDefault();
+        (document.activeElement as HTMLElement | null)?.blur?.(); // offene Eingabe zuerst übernehmen
+        runSteady();
         return;
       }
       if (isTyping(e.target)) return;
@@ -94,6 +102,7 @@ export function App() {
       </main>
       <aside className="right-panel">
         <ComponentTable issues={issues} />
+        <PropertiesPanel />
         <IssuesList issues={issues} />
       </aside>
       <footer className="statusbar">
