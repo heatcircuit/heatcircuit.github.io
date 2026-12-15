@@ -315,7 +315,7 @@ Prinzip: **Rechenkern (`model`, `physics`, `solver`, `fitting`) ist völlig unab
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
 | **0 – Planung** | Dieses Dokument, Klärung der offenen Fragen | Abgestimmtes Konzept |
-| **1 – Grundgerüst** | Projekt aufsetzen (Vite, React, TS, Tests), Layout mit drei Bereichen, Datenmodell, Speichern/Laden JSON | Leere App, die Projekte speichern/laden kann |
+| **1 – Grundgerüst** ✅ | Projekt aufsetzen (Vite, React, TS, Tests), Layout mit drei Bereichen, Datenmodell, Speichern/Laden JSON | Leere App, die Projekte speichern/laden kann (erledigt 15.12.2026) |
 | **2 – Editor Basis** | Knoten platzieren/benennen/verschieben, Widerstände zwischen Knoten, orthogonale Leitungen, Raster, Undo/Redo, Zoom | Netzwerke zeichnen |
 | **3 – Tabelle + stationär** | Automatische Bauteiltabelle, Kapazitäten, Quellen & Fluidstrom, Plausibilitätsprüfung, stationärer Löser, Temperaturen im Editor | **Erstes nutzbares Werkzeug** |
 | **4 – Dynamisch** | Transient-Löser im Web Worker, Zeitreihen für Quellen, Diagramme, CSV-Export | Temperaturverläufe |
