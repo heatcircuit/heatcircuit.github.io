@@ -578,6 +578,247 @@ button {
   }
 }
 
+/* Zahleneingaben */
+.num-input {
+  width: 100%;
+  min-width: 60px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  padding: 2px 4px;
+  color: var(--text);
+}
+.num-input:hover {
+  border-color: var(--border);
+  background: #fff;
+}
+.num-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  background: #fff;
+}
+.num-input.missing {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.num-input.missing::placeholder {
+  color: var(--error);
+  font-weight: 700;
+}
+.num-input.invalid {
+  border-color: var(--error);
+  outline-color: var(--error);
+  background: #fef2f2;
+}
+.component-table td.num {
+  width: 88px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.component-table td.unit {
+  color: var(--muted);
+  font-size: 12px;
+  padding-left: 0;
+}
+
+/* Eigenschaften */
+.properties {
+  border-top: 1px solid var(--border);
+  background: #fcfcfd;
+}
+.props {
+  padding: 0 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.prop {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.prop > span:first-child {
+  color: var(--muted);
+}
+.prop > input {
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.prop > input[aria-invalid] {
+  border-color: var(--error);
+}
+.prop-error {
+  grid-column: 2;
+  color: var(--error);
+  font-style: normal;
+}
+.prop-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.prop-value .num-input {
+  border-color: var(--border);
+  background: #fff;
+  text-align: left;
+}
+.prop-value .unit {
+  color: var(--muted);
+  min-width: 28px;
+}
+.prop-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+.result-line b {
+  color: #b45309;
+}
+button.small {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: #fff;
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.segmented button {
+  border: none;
+  background: #fff;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.segmented button + button {
+  border-left: 1px solid var(--border);
+}
+.segmented button.on {
+  background: var(--accent-soft);
+  color: #9a3412;
+  font-weight: 600;
+}
+
+/* Simulation & Ergebnisse */
+.sim-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.sim-controls button {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 4px;
+  padding: 5px 12px;
+}
+.sim-controls button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.sim-controls button.primary:hover {
+  background: #ea580c;
+}
+.sim-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.stale {
+  color: var(--warning);
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+.sim-failed {
+  color: var(--error);
+  font-weight: 600;
+  margin: 4px 0;
+}
+.sim-issues {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+}
+.sim-issues li {
+  padding: 2px 0;
+  cursor: pointer;
+}
+.sim-issues li.error {
+  color: var(--error);
+}
+.sim-issues li.warning {
+  color: var(--warning);
+}
+.sim-summary p {
+  margin: 0 0 6px;
+}
+.balance {
+  font-size: 12px;
+  border-collapse: collapse;
+}
+.balance td {
+  padding: 1px 12px 1px 0;
+}
+.balance .num,
+.results-grid .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.results-grid {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.results-grid table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.results-grid th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 2px 10px 2px 0;
+  border-bottom: 1px solid var(--border);
+}
+.results-grid td {
+  padding: 2px 10px 2px 0;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+}
+.results-grid tr.selected td {
+  background: var(--accent-soft);
+}
+.results-tab.is-stale .results-grid {
+  opacity: 0.5;
+}
+.small {
+  font-size: 11px;
+}
+.sym .label.result {
+  fill: #b45309;
+  font-weight: 700;
+  font-size: 10.5px;
+}
+.node-heat {
+  opacity: 0.35;
+}
+
 /* Statusleiste */
 .statusbar {
   grid-area: status;

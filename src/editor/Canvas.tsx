@@ -37,7 +37,9 @@ import { useProjectStore, type Tool } from '../store/projectStore';
 import { NameEditor } from './NameEditor';
 import { routeOneTerminal, routeTwoTerminal, toSvgPath, type Point } from './routing';
 import { snapPoint, type Guide } from './snap';
-import { NodeSymbol, OneTerminalSymbol, TwoTerminalSymbol } from './Symbols';
+import { NodeSymbol, OneTerminalSymbol, TwoTerminalSymbol, type NodeResult } from './Symbols';
+import { temperatureColor } from '../ui/colors';
+import { formatNumber } from '../ui/format';
 
 export const GRID_SIZE = GRID;
 const MIN_SCALE = 0.25;
@@ -409,6 +411,22 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
   // ---------- Darstellung ----------
   const shown = useMemo(() => (move ? movedCopy(project, move.ids, move.delta) : project), [project, move]);
   const nodeById = useMemo(() => new Map<string, ThermalNode>(shown.nodes.map((n) => [n.id, n])), [shown.nodes]);
+
+  // Ergebnisse der letzten Rechnung einblenden (nur wenn sie zum aktuellen Stand passen)
+  const simulation = useProjectStore((s) => s.simulation);
+  const overlay = useMemo(() => {
+    if (!simulation || simulation.kind !== 'steady' || simulation.project !== project) return null;
+    const temps = [...simulation.result.temperatures.values()];
+    const min = Math.min(...temps);
+    const max = Math.max(...temps);
+    const nodes = new Map<string, NodeResult>();
+    for (const [id, t] of simulation.result.temperatures) {
+      nodes.set(id, { text: `${formatNumber(Number(t.toFixed(1)))} °C`, color: temperatureColor(t, min, max) });
+    }
+    const elements = new Map<string, string>();
+    for (const [id, q] of simulation.result.flows) elements.set(id, `Q̇ = ${formatNumber(Number(q.toFixed(1)))} W`);
+    return { nodes, elements };
+  }, [simulation, project]);
   const selected = useMemo(() => new Set(selection), [selection]);
 
   const wires: React.ReactNode[] = [];
@@ -429,6 +447,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
           a={a}
           b={b}
           selected={selected.has(el.id)}
+          result={overlay?.elements.get(el.id)}
           onPointerDown={onItemPointerDown(el.id, false)}
         />,
       );
@@ -439,6 +458,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
           key={el.id}
           el={el}
           selected={selected.has(el.id)}
+          result={overlay?.elements.get(el.id)}
           onPointerDown={onItemPointerDown(el.id, false)}
         />,
       );
@@ -483,6 +503,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
                 key={n.id}
                 node={n}
                 selected={selected.has(n.id)}
+                nodeResult={overlay?.nodes.get(n.id)}
                 extraClass={n.id === connectFrom ? 'pending' : undefined}
                 onPointerDown={onItemPointerDown(n.id, true)}
               />

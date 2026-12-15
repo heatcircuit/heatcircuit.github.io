@@ -10,6 +10,7 @@ import {
   type CircuitElement,
   type OneTerminalType,
   type Project,
+  type RadiationParams,
   type ThermalNode,
   type TwoTerminalType,
 } from './types';
@@ -159,6 +160,34 @@ export function rotateItems(draft: Project, ids: Iterable<string>): number {
     }
   }
   return count;
+}
+
+/** Kennwert eines Bauteils setzen (null = leer). */
+export function setElementValue(draft: Project, id: string, value: number | null): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (e) e.value = value;
+}
+
+export function setNodeT0(draft: Project, id: string, T0: number): void {
+  const n = draft.nodes.find((x) => x.id === id);
+  if (n) n.T0 = T0;
+}
+
+/** Strahlungsparameter eines RAD-Bauteils ändern (nur übergebene Felder). */
+export function updateRadiation(draft: Project, id: string, patch: Partial<RadiationParams>): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (!e || e.type !== 'RAD' || !isTwoTerminal(e)) return;
+  const next: RadiationParams = { ...(e.rad ?? { mode: 'linear' }), ...patch };
+  for (const k of Object.keys(next) as (keyof RadiationParams)[]) {
+    if (next[k] === undefined) delete next[k];
+  }
+  e.rad = next;
+}
+
+/** Fließrichtung eines Fluidstroms umkehren (Eintritt ⇄ Austritt). */
+export function reverseFlow(draft: Project, id: string): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (e && e.type === 'FLOW' && isTwoTerminal(e)) [e.a, e.b] = [e.b, e.a];
 }
 
 /** Position eines Objekts (Knoten oder Bauteil). */

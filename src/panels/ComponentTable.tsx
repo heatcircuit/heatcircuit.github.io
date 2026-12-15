@@ -1,21 +1,28 @@
 /**
  * Bauteiltabelle: entsteht automatisch aus dem Schaltbild.
- * Phase 1: Anzeige und Auswahl; Bearbeiten der Werte folgt in Phase 3.
+ * Werte sind direkt in der Tabelle editierbar.
  */
 import { useMemo } from 'react';
 import { TYPE_COLORS } from '../editor/Symbols';
+import { setElementValue, setNodeT0 } from '../model/edit';
 import { ELEMENT_INFO, isTwoTerminal, type CircuitElement, type ElementType, type Project } from '../model/types';
 import type { Issue } from '../model/validate';
 import { useProjectStore } from '../store/projectStore';
-import { formatNumber, formatValue } from '../ui/format';
+import { NumberInput } from '../ui/NumberInput';
+import { formatNumber } from '../ui/format';
 
 interface Row {
   id: string;
   type: ElementType | 'NODE';
   name: string;
   connection: string;
-  value: string;
+  /** Bearbeitbarer Wert; null = nicht in der Tabelle bearbeitbar (Text in `display`). */
+  value: number | null;
+  editable: boolean;
+  display?: string;
+  unit: string;
   missing: boolean;
+  allowNegative: boolean;
 }
 
 const GROUPS: { title: string; types: ElementType[] }[] = [
@@ -30,13 +37,18 @@ function elementRow(e: CircuitElement, nodeName: (id: string) => string): Row {
     ? `${nodeName(e.a)} ${e.type === 'FLOW' ? '→' : '–'} ${nodeName(e.b)}`
     : nodeName(e.a);
   const radNonlinear = isTwoTerminal(e) && e.type === 'RAD' && e.rad?.mode === 'nonlinear';
+  const special = e.series ? 'Zeitreihe' : radNonlinear ? 'nichtlinear (ε, A)' : undefined;
   return {
     id: e.id,
     type: e.type,
     name: e.name,
     connection,
-    value: formatValue(e),
-    missing: e.value === null && !e.series && !radNonlinear,
+    value: e.value,
+    editable: !special,
+    display: special,
+    unit: ELEMENT_INFO[e.type].unit,
+    missing: e.value === null && !special,
+    allowNegative: e.type === 'TSRC' || e.type === 'QSRC',
   };
 }
 
@@ -45,14 +57,17 @@ function buildGroups(project: Project) {
   const nodeName = (id: string) => names.get(id) ?? '?';
   const groups: { title: string; rows: Row[] }[] = [
     {
-      title: 'Temperaturknoten',
+      title: 'Temperaturknoten (Anfangstemperatur)',
       rows: project.nodes.map((n) => ({
         id: n.id,
         type: 'NODE' as const,
         name: n.name,
         connection: '',
-        value: `T₀ = ${formatNumber(n.T0)} °C`,
+        value: n.T0,
+        editable: true,
+        unit: '°C',
         missing: false,
+        allowNegative: true,
       })),
     },
   ];
@@ -69,9 +84,18 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
   const project = useProjectStore((s) => s.project);
   const selection = useProjectStore((s) => s.selection);
   const setSelection = useProjectStore((s) => s.setSelection);
+  const commit = useProjectStore((s) => s.commit);
   const groups = useMemo(() => buildGroups(project), [project]);
   const errorRefs = useMemo(() => new Set(issues.filter((i) => i.severity === 'error').map((i) => i.ref)), [issues]);
   const total = project.nodes.length + project.elements.length;
+
+  const onValue = (r: Row, v: number | null) => {
+    if (r.type === 'NODE') {
+      if (v !== null) commit((d) => setNodeT0(d, r.id, v));
+    } else {
+      commit((d) => setElementValue(d, r.id, v));
+    }
+  };
 
   return (
     <section className="component-table" aria-label="Bauteiltabelle">
@@ -86,6 +110,7 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
               <th>Name</th>
               <th>Verbindung</th>
               <th className="num">Wert</th>
+              <th>Einheit</th>
             </tr>
           </thead>
           {groups
@@ -93,7 +118,7 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
             .map((g) => (
               <tbody key={g.title}>
                 <tr className="group-row">
-                  <th colSpan={4}>
+                  <th colSpan={5}>
                     {g.title} <span className="count">{g.rows.length}</span>
                   </th>
                 </tr>
@@ -107,14 +132,33 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
                       {r.type === 'NODE' ? (
                         <span className="badge node-badge">●</span>
                       ) : (
-                        <span className="badge" style={{ color: TYPE_COLORS[r.type], borderColor: TYPE_COLORS[r.type] }} title={ELEMENT_INFO[r.type].label}>
+                        <span
+                          className="badge"
+                          style={{ color: TYPE_COLORS[r.type], borderColor: TYPE_COLORS[r.type] }}
+                          title={ELEMENT_INFO[r.type].label}
+                        >
                           {ELEMENT_INFO[r.type].short}
                         </span>
                       )}
                     </td>
                     <td className="name-cell">{r.name}</td>
                     <td className="muted">{r.connection}</td>
-                    <td className={`num${r.missing ? ' missing' : ''}`}>{r.value}</td>
+                    <td className="num">
+                      {r.editable ? (
+                        <NumberInput
+                          value={r.value}
+                          ariaLabel={`Wert ${r.name}`}
+                          placeholder="—"
+                          className={r.missing ? 'missing' : undefined}
+                          allowEmpty={r.type !== 'NODE'}
+                          validate={(v) => (!r.allowNegative && v <= 0 ? 'Wert muss größer als 0 sein' : null)}
+                          onChange={(v) => onValue(r, v)}
+                        />
+                      ) : (
+                        <span className="muted">{r.display}</span>
+                      )}
+                    </td>
+                    <td className="unit">{r.editable ? r.unit : ''}</td>
                   </tr>
                 ))}
               </tbody>
@@ -146,4 +190,9 @@ export function IssuesList({ issues }: { issues: Issue[] }) {
       </ul>
     </section>
   );
+}
+
+/** Hilfsfunktion für andere Panels: formatiert Zahl mit Einheit. */
+export function withUnit(v: number, unit: string): string {
+  return `${formatNumber(v)} ${unit}`;
 }
