@@ -1,4 +1,3 @@
-import { PROFILE_LABELS } from '../model/timeFunctions';
 /**
  * Bauteiltabelle: entsteht automatisch aus dem Schaltbild.
  * Werte sind direkt in der Tabelle editierbar.
@@ -6,6 +5,7 @@ import { PROFILE_LABELS } from '../model/timeFunctions';
 import { useMemo } from 'react';
 import { TYPE_COLORS } from '../editor/Symbols';
 import { setElementValue, setNodeT0 } from '../model/edit';
+import { PROFILE_LABELS } from '../model/timeFunctions';
 import { ELEMENT_INFO, isTwoTerminal, type CircuitElement, type ElementType, type Project } from '../model/types';
 import type { Issue } from '../model/validate';
 import { useProjectStore } from '../store/projectStore';
@@ -24,6 +24,8 @@ interface Row {
   unit: string;
   missing: boolean;
   allowNegative: boolean;
+  /** Wert stammt aus dem Formelrechner */
+  hasFormula: boolean;
 }
 
 const GROUPS: { title: string; types: ElementType[] }[] = [
@@ -56,6 +58,7 @@ function elementRow(e: CircuitElement, nodeName: (id: string) => string): Row {
     unit: ELEMENT_INFO[e.type].unit,
     missing: e.value === null && !special,
     allowNegative: e.type === 'TSRC' || e.type === 'QSRC',
+    hasFormula: !!e.formula,
   };
 }
 
@@ -75,6 +78,7 @@ function buildGroups(project: Project) {
         unit: '°C',
         missing: false,
         allowNegative: true,
+        hasFormula: false,
       })),
     },
   ];
@@ -92,6 +96,7 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
   const selection = useProjectStore((s) => s.selection);
   const setSelection = useProjectStore((s) => s.setSelection);
   const commit = useProjectStore((s) => s.commit);
+  const openFormula = useProjectStore((s) => s.openFormula);
   const groups = useMemo(() => buildGroups(project), [project]);
   const errorRefs = useMemo(() => new Set(issues.filter((i) => i.severity === 'error').map((i) => i.ref)), [issues]);
   const total = project.nodes.length + project.elements.length;
@@ -118,6 +123,7 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
               <th>Verbindung</th>
               <th className="num">Wert</th>
               <th>Einheit</th>
+              <th aria-label="Formelrechner" />
             </tr>
           </thead>
           {groups
@@ -125,7 +131,7 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
             .map((g) => (
               <tbody key={g.title}>
                 <tr className="group-row">
-                  <th colSpan={5}>
+                  <th colSpan={6}>
                     {g.title} <span className="count">{g.rows.length}</span>
                   </th>
                 </tr>
@@ -166,6 +172,22 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
                       )}
                     </td>
                     <td className="unit">{r.editable ? r.unit : ''}</td>
+                    <td className="fx-cell">
+                      {r.type !== 'NODE' && (
+                        <button
+                          type="button"
+                          className={`fx-button${r.hasFormula ? ' on' : ''}`}
+                          title={r.hasFormula ? 'Wert stammt aus dem Formelrechner – öffnen' : 'Formelrechner öffnen'}
+                          aria-label={`Formelrechner für ${r.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openFormula(r.id);
+                          }}
+                        >
+                          ƒx
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

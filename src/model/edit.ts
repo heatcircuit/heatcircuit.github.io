@@ -8,6 +8,7 @@ import { newId, suggestElementName, suggestNodeName } from './factory';
 import {
   isTwoTerminal,
   type CircuitElement,
+  type FormulaRef,
   type OneTerminalType,
   type Profile,
   type Project,
@@ -167,10 +168,38 @@ export function rotateItems(draft: Project, ids: Iterable<string>): number {
   return count;
 }
 
-/** Kennwert eines Bauteils setzen (null = leer). */
+/**
+ * Kennwert eines Bauteils direkt setzen (null = leer). Ein abweichender Wert
+ * löst die Verknüpfung zum Formelrechner.
+ */
 export function setElementValue(draft: Project, id: string, value: number | null): void {
   const e = draft.elements.find((x) => x.id === id);
-  if (e) e.value = value;
+  if (!e) return;
+  if (e.value !== value) e.formula = null;
+  e.value = value;
+}
+
+/**
+ * Ergebnis des Formelrechners übernehmen: Wert setzen, Eingaben merken.
+ * Der Wert ist danach konstant (Zeitverlauf wird entfernt). Bei RAD mit
+ * `radiation` werden die Parameter für die exakte nichtlineare Rechnung gesetzt.
+ */
+export function applyFormula(
+  draft: Project,
+  id: string,
+  formula: FormulaRef,
+  value: number,
+  radiation?: RadiationParams,
+): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (!e) return;
+  dropOwnedSeries(draft, e);
+  e.profile = null;
+  e.value = value;
+  e.formula = { kind: formula.kind, inputs: { ...formula.inputs }, ...(formula.options ? { options: { ...formula.options } } : {}) };
+  if (e.type === 'RAD' && isTwoTerminal(e)) {
+    e.rad = radiation ? { ...radiation } : { mode: 'linear' };
+  }
 }
 
 export function setNodeT0(draft: Project, id: string, T0: number): void {
@@ -187,6 +216,8 @@ export function updateRadiation(draft: Project, id: string, patch: Partial<Radia
     if (next[k] === undefined) delete next[k];
   }
   e.rad = next;
+  // Von Hand geänderte Strahlungsparameter passen nicht mehr zur gemerkten Formel
+  if (Object.keys(patch).some((k) => k !== 'mode')) e.formula = null;
 }
 
 /** Eigene Zeitreihe eines Bauteils entfernen (falls vorhanden). */
@@ -201,6 +232,7 @@ export function setProfile(draft: Project, id: string, profile: Profile | null):
   if (!e) return;
   dropOwnedSeries(draft, e);
   e.profile = profile;
+  if (profile) e.formula = null;
 }
 
 /** Zeitreihe (Tabelle) für ein Bauteil setzen; ersetzt Funktion und frühere Zeitreihe. */
@@ -208,6 +240,7 @@ export function setElementSeries(draft: Project, id: string, data: { t: number[]
   const e = draft.elements.find((x) => x.id === id);
   if (!e) return;
   e.profile = null;
+  e.formula = null;
   const own = e.series ? draft.series.find((s) => s.id === e.series && s.owner === e.id) : undefined;
   if (own) {
     own.t = [...data.t];

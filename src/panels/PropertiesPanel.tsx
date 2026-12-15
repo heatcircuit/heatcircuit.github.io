@@ -7,6 +7,7 @@ import { useProjectStore } from '../store/projectStore';
 import { NumberInput } from '../ui/NumberInput';
 import { formatNumber } from '../ui/format';
 import { TimeValueField } from './TimeValueField';
+import { findFormula } from '../physics/formulas';
 
 function NameField({ id, name }: { id: string; name: string }) {
   const commit = useProjectStore((s) => s.commit);
@@ -203,8 +204,25 @@ export function PropertiesPanel() {
           ) : (
             <ValueField el={el} />
           ))}
+        {el && <FormulaLine el={el} />}
         <ResultLine id={id} isNode={!!node} />
       </div>
     </section>
+  );
+}
+
+function FormulaLine({ el }: { el: CircuitElement }) {
+  const openFormula = useProjectStore((s) => s.openFormula);
+  const f = el.formula ? findFormula(el.formula.kind) : undefined;
+  return (
+    <div className="prop">
+      <span>Herkunft</span>
+      <span className="prop-value">
+        <span className={f ? '' : 'muted'}>{f ? `Formel: ${f.label}` : 'direkt eingegeben'}</span>
+        <button type="button" className="small fx-open" onClick={() => openFormula(el.id)}>
+          ƒx Formelrechner
+        </button>
+      </span>
+    </div>
   );
 }

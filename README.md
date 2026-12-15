@@ -40,6 +40,17 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Ergebnisse: Zeitverlaufsdiagramm für Temperaturen oder Wärmeströme (bis 8 Kurven, Zoom per Ziehen), Zeitschieber/Klick ins Diagramm zeigt die Werte des Zeitpunkts im Schaltbild, CSV-Export (Semikolon, Dezimalkomma)
 - Unterer Bereich in der Höhe verstellbar (oberen Rand ziehen)
 
+**Phase 5 – Formelrechner** (fertig)
+
+- Knopf **ƒx** in jeder Tabellenzeile und im Eigenschaften-Bereich öffnet den Formelrechner für das Bauteil
+- Wärmeleitung: ebene Wand, Zylinderschale, Kugelschale, Kontaktwiderstand
+- Konvektion: h bekannt, Windnäherung h = 5,7 + 3,8·v, erzwungene Konvektion an der ebenen Platte (laminar/turbulent), freie Konvektion an senkrechter/geneigter (Churchill/Chu) und waagerechter Platte – mit temperaturabhängigen Stoffwerten für Luft und Wasser
+- Strahlung: zwei Flächen oder Fläche gegen Umgebung, wahlweise linearisiert oder als nichtlineare Parameter übernommen
+- Kapazität (ρ·V·c, Schicht, m·c), Fluidstrom (aus Volumenstrom mit Wasser/Glykol/Luft, aus Massenstrom), Einstrahlung τ·α·G·A, elektrische Leistung, Himmelstemperatur (Swinbank)
+- Zwischenergebnisse (Re, Pr, Ra, Nu, h …) und Hinweise bei verlassenem Gültigkeitsbereich
+- Materialbibliothek (λ, ρ, c) mit eigenen Materialien (im Browser gespeichert)
+- Die Eingaben werden am Bauteil gespeichert; erneutes Öffnen zeigt sie wieder. Direktes Ändern des Werts löst die Verknüpfung.
+
 ### Bedienung
 
 | Aktion | Wie |
@@ -49,6 +60,7 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 | Einrasten aus | Alt gedrückt halten |
 | Abbrechen / Werkzeug beenden | Esc |
 | Berechnen (stationär oder dynamisch) | Strg+Enter |
+| Formelrechner: Ergebnis übernehmen / schließen | Strg+Enter / Esc |
 
 ## Entwicklung
 

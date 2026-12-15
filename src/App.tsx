@@ -4,6 +4,7 @@ import { validateProject } from './model/validate';
 import { BottomPanel } from './panels/BottomPanel';
 import { ComponentTable, IssuesList } from './panels/ComponentTable';
 import { MenuBar } from './panels/MenuBar';
+import { FormulaDialog } from './panels/FormulaDialog';
 import { PropertiesPanel } from './panels/PropertiesPanel';
 import { runSimulation } from './store/simulationActions';
 import { Toolbar } from './panels/Toolbar';
@@ -105,6 +106,7 @@ export function App() {
         <PropertiesPanel />
         <IssuesList issues={issues} />
       </aside>
+      <FormulaDialog />
       <footer className="statusbar">
         <span className="hint">{toolHint(tool, connectFrom !== null)}</span>
         <span>

@@ -101,7 +101,13 @@ function parseFormula(v: unknown, path: string): FormulaRef | null {
   const inputsRaw = obj(o.inputs ?? {}, `${path}.inputs`);
   const inputs: Record<string, number> = {};
   for (const [k, val] of Object.entries(inputsRaw)) inputs[k] = num(val, `${path}.inputs.${k}`);
-  return { kind: str(o.kind, `${path}.kind`), inputs };
+  const ref: FormulaRef = { kind: str(o.kind, `${path}.kind`), inputs };
+  if (o.options !== undefined) {
+    const optRaw = obj(o.options, `${path}.options`);
+    ref.options = {};
+    for (const [k, val] of Object.entries(optRaw)) ref.options[k] = str(val, `${path}.options.${k}`);
+  }
+  return ref;
 }
 
 function parseProfile(v: unknown, path: string): Profile | null {
