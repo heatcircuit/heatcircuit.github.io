@@ -50,8 +50,11 @@ export interface RadiationParams {
 
 /** Wie ein Wert über den Formelrechner entstanden ist (Phase 5). */
 export interface FormulaRef {
+  /** id der Formel im Katalog (src/physics/formulas.ts) */
   kind: string;
   inputs: Record<string, number>;
+  /** Auswahlfelder, z. B. { fluid: 'air' } */
+  options?: Record<string, string>;
 }
 
 /** Fitting-Einstellungen eines Parameters (Phase 7). */

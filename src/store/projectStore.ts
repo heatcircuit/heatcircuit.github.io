@@ -49,6 +49,9 @@ export interface ProjectState {
   /** Gewählter Zeitpunkt (Index in result.times) für die Anzeige im Schaltbild. */
   timeIndex: number;
   setTimeIndex: (i: number) => void;
+  /** Bauteil-id, für das der Formelrechner offen ist, sonst null. */
+  formulaFor: string | null;
+  openFormula: (id: string | null) => void;
 
   /** Beim Verbinden: zuerst angeklickter Knoten (id), sonst null. */
   connectFrom: string | null;
@@ -88,6 +91,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   setRunning: (running) => set({ running }),
   timeIndex: 0,
   setTimeIndex: (timeIndex) => set({ timeIndex }),
+  formulaFor: null,
+  openFormula: (formulaFor) => set({ formulaFor }),
 
   commit: (mutate, options) => {
     const { project, past } = get();
@@ -126,6 +131,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
       selection: [],
       connectFrom: null,
       simulation: null,
+      formulaFor: null,
       loadId: s.loadId + 1,
     })),
 
