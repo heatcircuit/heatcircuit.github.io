@@ -16,11 +16,17 @@ export const TYPE_COLORS: Record<string, string> = {
 interface SelectableProps {
   selected: boolean;
   onPointerDown: (e: React.PointerEvent) => void;
+  /** Zusätzliche CSS-Klasse, z. B. "pending" beim Verbinden. */
+  extraClass?: string;
 }
 
-export function NodeSymbol({ node, selected, onPointerDown }: { node: ThermalNode } & SelectableProps) {
+function cls(base: string, selected: boolean, extra?: string): string {
+  return `sym ${base}${selected ? ' selected' : ''}${extra ? ` ${extra}` : ''}`;
+}
+
+export function NodeSymbol({ node, selected, onPointerDown, extraClass }: { node: ThermalNode } & SelectableProps) {
   return (
-    <g className={`sym node${selected ? ' selected' : ''}`} onPointerDown={onPointerDown}>
+    <g className={cls('node', selected, extraClass)} onPointerDown={onPointerDown} data-id={node.id}>
       <circle cx={node.x} cy={node.y} r={14} className="hit" />
       <circle cx={node.x} cy={node.y} r={6} className="node-dot" />
       <text x={node.x} y={node.y - 13} className="label name" textAnchor="middle">
@@ -40,6 +46,7 @@ export function TwoTerminalSymbol({
   b,
   selected,
   onPointerDown,
+  extraClass,
 }: { el: TwoTerminalElement; a: ThermalNode; b: ThermalNode } & SelectableProps) {
   const color = TYPE_COLORS[el.type];
   const { w, h } = bodySize(el.rotation);
@@ -67,7 +74,7 @@ export function TwoTerminalSymbol({
   const valueY = vertical ? el.y + 10 : el.y + h / 2 + 13;
 
   return (
-    <g className={`sym two${selected ? ' selected' : ''}`} onPointerDown={onPointerDown}>
+    <g className={cls('two', selected, extraClass)} onPointerDown={onPointerDown} data-id={el.id}>
       <rect x={el.x - w / 2 - 4} y={el.y - h / 2 - 4} width={w + 8} height={h + 8} className="hit" />
       <path d={`M${p1.x} ${p1.y} L${edge1.x} ${edge1.y} M${edge2.x} ${edge2.y} L${p2.x} ${p2.y}`} className="lead" />
       <rect x={el.x - w / 2} y={el.y - h / 2} width={w} height={h} rx={2} className="body" stroke={color} />
@@ -94,7 +101,7 @@ function Ground({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function OneTerminalSymbol({ el, selected, onPointerDown }: { el: OneTerminalElement } & SelectableProps) {
+export function OneTerminalSymbol({ el, selected, onPointerDown, extraClass }: { el: OneTerminalElement } & SelectableProps) {
   const { x, y } = el;
   const color = TYPE_COLORS[el.type];
   const pinY = y - ONE_TERMINAL_PIN_OFFSET;
@@ -125,7 +132,7 @@ export function OneTerminalSymbol({ el, selected, onPointerDown }: { el: OneTerm
     );
   }
   return (
-    <g className={`sym one${selected ? ' selected' : ''}`} onPointerDown={onPointerDown}>
+    <g className={cls('one', selected, extraClass)} onPointerDown={onPointerDown} data-id={el.id}>
       <rect x={x - 16} y={pinY} width={32} height={ONE_TERMINAL_PIN_OFFSET + 26} className="hit" />
       {body}
       <text x={x + 17} y={y - 2} className="label name">

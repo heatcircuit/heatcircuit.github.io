@@ -40,7 +40,7 @@ button {
 
 .app {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) 400px;
+  grid-template-columns: 68px minmax(0, 1fr) clamp(250px, 30vw, 420px);
   grid-template-rows: 46px minmax(0, 1fr) 28px;
   grid-template-areas:
     'menu menu menu'
@@ -72,6 +72,7 @@ button {
   gap: 4px;
 }
 .menu-actions button {
+  white-space: nowrap;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 4px;
@@ -97,13 +98,16 @@ button {
   align-items: center;
   gap: 6px;
 }
+.project-title {
+  min-width: 0;
+}
 .project-title input {
   background: #111827;
   border: 1px solid #374151;
   color: #f9fafb;
   border-radius: 4px;
   padding: 5px 8px;
-  width: 260px;
+  width: clamp(120px, 22vw, 260px);
   font: inherit;
 }
 .project-title input:focus {
@@ -231,6 +235,129 @@ button {
 .sym.node.selected .node-dot {
   fill: var(--accent);
 }
+/* Cursor je Werkzeug */
+.canvas.tool-node,
+.canvas.tool-connect {
+  cursor: crosshair;
+}
+.canvas.tool-select .sym {
+  cursor: move;
+}
+.canvas.tool-connect .sym.two,
+.canvas.tool-connect .sym.one,
+.canvas.tool-node .sym {
+  cursor: not-allowed;
+}
+.canvas.tool-connect .sym.node {
+  cursor: pointer;
+}
+.canvas.panning,
+.canvas.panning .sym {
+  cursor: grab;
+}
+.canvas.tool-connect .sym.node:hover .node-dot,
+.sym.node.pending .node-dot {
+  fill: var(--accent);
+  r: 8px;
+}
+.sym.node.pending .hit {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.connect-preview {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  fill: none;
+  pointer-events: none;
+}
+.ghost-node {
+  fill: var(--accent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.guides {
+  pointer-events: none;
+}
+.guide-align {
+  stroke: #e11d48;
+  stroke-dasharray: 4 3;
+}
+.guide-spacing {
+  stroke: #e11d48;
+  fill: none;
+}
+.guide-spacing text {
+  fill: #e11d48;
+  stroke: none;
+  font-weight: 600;
+}
+.marquee {
+  fill: rgba(249, 115, 22, 0.08);
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Benennen auf der Zeichenfläche */
+.name-editor {
+  position: absolute;
+  transform: translate(-50%, 18px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  padding: 6px 8px;
+  z-index: 5;
+  min-width: 190px;
+}
+.name-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.name-editor input {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.name-editor input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.name-editor input[aria-invalid] {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+.name-error,
+.name-hint {
+  font-size: 11px;
+  margin-top: 3px;
+}
+.name-error {
+  color: var(--error);
+}
+.name-hint {
+  color: var(--muted);
+}
+.statusbar .hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.statusbar > span:not(.hint) {
+  white-space: nowrap;
+}
+
 .canvas-empty {
   position: absolute;
   inset: 0;
@@ -436,6 +563,19 @@ button {
 }
 .issues li.warning::before {
   content: '!';
+}
+
+@media (max-width: 900px) {
+  .brand span {
+    display: none;
+  }
+  .menubar {
+    gap: 8px;
+  }
+  .component-table td:nth-child(3),
+  .component-table th:nth-child(3) {
+    display: none;
+  }
 }
 
 /* Statusleiste */

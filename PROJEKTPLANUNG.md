@@ -316,11 +316,11 @@ Prinzip: **Rechenkern (`model`, `physics`, `solver`, `fitting`) ist völlig unab
 |---|---|---|
 | **0 – Planung** | Dieses Dokument, Klärung der offenen Fragen | Abgestimmtes Konzept |
 | **1 – Grundgerüst** ✅ | Projekt aufsetzen (Vite, React, TS, Tests), Layout mit drei Bereichen, Datenmodell, Speichern/Laden JSON | Leere App, die Projekte speichern/laden kann (erledigt 15.12.2026) |
-| **2 – Editor Basis** | Knoten platzieren/benennen/verschieben, Widerstände zwischen Knoten, orthogonale Leitungen, Raster, Undo/Redo, Zoom | Netzwerke zeichnen |
+| **2 – Editor Basis** ✅ | Knoten platzieren/benennen/verschieben, Widerstände zwischen Knoten, orthogonale Leitungen, Raster, Undo/Redo, Zoom – zusätzlich vorgezogen: Ausrichtungs- und Gleichabstands-Hilfslinien, Rahmenauswahl, Drehen | Netzwerke zeichnen (erledigt 15.12.2026) |
 | **3 – Tabelle + stationär** | Automatische Bauteiltabelle, Kapazitäten, Quellen & Fluidstrom, Plausibilitätsprüfung, stationärer Löser, Temperaturen im Editor | **Erstes nutzbares Werkzeug** |
 | **4 – Dynamisch** | Transient-Löser im Web Worker, Zeitreihen für Quellen, Diagramme, CSV-Export | Temperaturverläufe |
 | **5 – Formelrechner** | Dialog mit Formeln, Materialbibliothek, Konvektionskorrelationen, Strahlung inkl. Nichtlinearität | Komfortable Parametrierung |
-| **6 – Einrasthilfe Komfort** | Ausrichtungs- und Gleichabstands-Hilfslinien, Ausrichten/Verteilen, Drehen, Kopieren | Komfortabler Editor |
+| **6 – Einrasthilfe Komfort** | Befehle Ausrichten/Verteilen, Kopieren/Einfügen (Hilfslinien und Drehen bereits in Phase 2) | Komfortabler Editor |
 | **7 – Fitting** | CSV-Import, Zuordnung, Levenberg-Marquardt, Live-Fortschritt, Ergebnisübernahme | Parameteridentifikation |
 | **8 – Veröffentlichung** | Beispielprojekte (Solarkollektor, Wand, Kühlkörper), Kurzanleitung, Hosting, Feinschliff | Öffentlich erreichbare Version 1.0 |
 

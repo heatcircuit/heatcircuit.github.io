@@ -6,7 +6,18 @@ import { ComponentTable, IssuesList } from './panels/ComponentTable';
 import { MenuBar } from './panels/MenuBar';
 import { Toolbar } from './panels/Toolbar';
 import { saveProjectToFile } from './store/fileActions';
-import { useProjectStore } from './store/projectStore';
+import { ELEMENT_INFO } from './model/types';
+import { useProjectStore, type Tool } from './store/projectStore';
+
+function toolHint(tool: Tool, connecting: boolean): string {
+  if (tool === 'select') return 'Auswahl: Klicken wählt · Ziehen verschiebt · Doppelklick benennt · Entf löscht · R dreht';
+  if (tool === 'node') return 'Knoten: Auf die Fläche klicken · Alt = ohne Einrasten · Esc = fertig';
+  if (tool === 'CAP' || tool === 'TSRC' || tool === 'QSRC') return `${ELEMENT_INFO[tool].label}: Knoten anklicken · Esc = fertig`;
+  const flow = tool === 'FLOW';
+  return connecting
+    ? `${ELEMENT_INFO[tool].short}: ${flow ? 'Austrittsknoten' : 'zweiten Knoten'} anklicken · Esc = abbrechen`
+    : `${ELEMENT_INFO[tool].short}: ${flow ? 'Eintrittsknoten' : 'ersten Knoten'} anklicken`;
+}
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
@@ -16,6 +27,7 @@ export function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const project = useProjectStore((s) => s.project);
   const tool = useProjectStore((s) => s.tool);
+  const connectFrom = useProjectStore((s) => s.connectFrom);
   const notice = useProjectStore((s) => s.notice);
   const issues = useMemo(() => validateProject(project), [project]);
   const [zoom, setZoom] = useState(1);
@@ -44,8 +56,12 @@ export function App() {
         e.preventDefault();
         s.redo();
       } else if (e.key === 'Escape') {
-        s.setTool('select');
-        s.setSelection([]);
+        if (s.connectFrom) {
+          s.setConnectFrom(null);
+        } else {
+          s.setTool('select');
+          s.setSelection([]);
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -81,12 +97,9 @@ export function App() {
         <IssuesList issues={issues} />
       </aside>
       <footer className="statusbar">
+        <span className="hint">{toolHint(tool, connectFrom !== null)}</span>
         <span>
-          Werkzeug: <b>{tool === 'select' ? 'Auswahl' : tool === 'node' ? 'Knoten' : tool}</b>
-          {tool !== 'select' && <span className="muted"> (Zeichnen folgt in Phase 2)</span>}
-        </span>
-        <span>
-          {project.nodes.length} Knoten · {project.elements.length} Bauteile
+          {project.nodes.length} Knoten · {project.elements.length} {project.elements.length === 1 ? 'Bauteil' : 'Bauteile'}
         </span>
         <span>Zoom {Math.round(zoom * 100)} %</span>
         {notice && (

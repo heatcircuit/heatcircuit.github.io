@@ -29,8 +29,16 @@ export interface ProjectState {
   /** Zählt hoch, wenn ein anderes Projekt geladen wird (z. B. für „Ansicht anpassen“). */
   loadId: number;
 
-  /** Ändert das Projekt über eine Kopie; landet im Undo-Verlauf. */
-  commit: (mutate: (draft: Project) => void) => void;
+  /** Beim Verbinden: zuerst angeklickter Knoten (id), sonst null. */
+  connectFrom: string | null;
+
+  /**
+   * Ändert das Projekt über eine Kopie; landet im Undo-Verlauf.
+   * `merge: true` fasst die Änderung mit der vorherigen zu einem Undo-Schritt
+   * zusammen (z. B. Bauteil anlegen + direkt benennen).
+   */
+  commit: (mutate: (draft: Project) => void, options?: { merge?: boolean }) => void;
+  setConnectFrom: (id: string | null) => void;
   undo: () => void;
   redo: () => void;
   /** Ersetzt das Projekt komplett (Neu/Öffnen); leert den Verlauf. */
@@ -51,17 +59,21 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   notice: null,
   loadId: 0,
 
-  commit: (mutate) => {
+  connectFrom: null,
+
+  commit: (mutate, options) => {
     const { project, past } = get();
     const draft = structuredClone(project);
     mutate(draft);
+    const merge = options?.merge && past.length > 0;
     set({
       project: draft,
-      past: [...past, project].slice(-HISTORY_LIMIT),
+      past: merge ? past : [...past, project].slice(-HISTORY_LIMIT),
       future: [],
       dirty: true,
     });
   },
+  setConnectFrom: (connectFrom) => set({ connectFrom }),
 
   undo: () => {
     const { project, past, future } = get();
@@ -84,11 +96,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
       future: [],
       dirty: options?.dirty ?? false,
       selection: [],
+      connectFrom: null,
       loadId: s.loadId + 1,
     })),
 
   markSaved: () => set({ dirty: false }),
   setSelection: (selection) => set({ selection }),
-  setTool: (tool) => set({ tool }),
+  setTool: (tool) => set({ tool, connectFrom: null }),
   setNotice: (notice) => set({ notice }),
 }));

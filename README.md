@@ -14,6 +14,24 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Automatische Zwischenspeicherung im Browser, Rückgängig/Wiederholen
 - Beispielprojekt „Flachkollektor“
 
+**Phase 2 – Editor** (fertig)
+
+- Knoten per Klick setzen und direkt benennen
+- Widerstände (COND/CONV/RAD) und Fluidstrom (FLOW) durch Anklicken zweier Knoten; parallele Bauteile werden automatisch versetzt
+- Kapazität, Temperatur- und Wärmestromquelle durch Anklicken eines Knotens
+- Verschieben per Ziehen (auch Mehrfachauswahl), Leitungen folgen orthogonal
+- Einrasthilfe: Raster, Ausrichtungslinien, Gleichabstands-Vorschlag mit Bemaßung (Alt = aus)
+- Rahmenauswahl, Strg/Umschalt+Klick, Strg+A, Entf (löscht angeschlossene Bauteile mit), R dreht, Doppelklick/F2 benennt
+
+### Bedienung
+
+| Aktion | Wie |
+|---|---|
+| Ansicht verschieben | mittlere Maustaste oder Leertaste + Ziehen |
+| Zoom | Mausrad, Knöpfe unten rechts, ⤢ = alles anzeigen |
+| Einrasten aus | Alt gedrückt halten |
+| Abbrechen / Werkzeug beenden | Esc |
+
 ## Entwicklung
 
 Voraussetzung: [Node.js](https://nodejs.org) (LTS).
