@@ -13,7 +13,6 @@ import {
   addOneTerminal,
   addTwoTerminal,
   checkRename,
-  deleteItems,
   GRID,
   itemPosition,
   itemsInRect,
@@ -33,8 +32,10 @@ import {
   type ThermalNode,
   type TwoTerminalType,
 } from '../model/types';
+import { copySelection, cutSelection, deleteSelection, duplicateSelection, paste } from '../store/editActions';
 import { useProjectStore, type Tool } from '../store/projectStore';
 import { NameEditor } from './NameEditor';
+import { SelectionBar } from './SelectionBar';
 import { routeOneTerminal, routeTwoTerminal, toSvgPath, type Point } from './routing';
 import { snapPoint, type Guide } from './snap';
 import { NodeSymbol, OneTerminalSymbol, TwoTerminalSymbol, type NodeResult } from './Symbols';
@@ -187,15 +188,25 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
         e.preventDefault();
         return;
       }
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (mod && !e.shiftKey && !e.altKey && ['c', 'x', 'v', 'd'].includes(key)) {
+        if (key === 'v') {
+          e.preventDefault();
+          paste();
+        } else if (s.selection.length > 0) {
+          e.preventDefault();
+          if (key === 'c') copySelection();
+          else if (key === 'x') cutSelection();
+          else duplicateSelection();
+        } else if (key === 'd') {
+          e.preventDefault(); // Browser-Lesezeichen nicht auslösen
+        }
+        return;
+      }
       if ((e.key === 'Delete' || e.key === 'Backspace') && s.selection.length > 0) {
         e.preventDefault();
-        let result = { nodes: 0, elements: 0 };
-        s.commit((d) => void (result = deleteItems(d, s.selection)));
-        s.setSelection([]);
-        const parts = [];
-        if (result.nodes) parts.push(`${result.nodes} Knoten`);
-        if (result.elements) parts.push(`${result.elements} Bauteil${result.elements === 1 ? '' : 'e'}`);
-        s.setNotice({ kind: 'info', text: `${parts.join(' und ')} gelöscht (Strg+Z macht es rückgängig).` });
+        deleteSelection();
       } else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && s.selection.length > 0) {
         let n = 0;
         const sel = s.selection;
@@ -575,6 +586,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
           <p className="muted">Links das Werkzeug „Knoten“ wählen und auf die Fläche klicken – oder oben „Beispiel laden“.</p>
         </div>
       )}
+      <SelectionBar />
       <div className="canvas-controls">
         <button type="button" onClick={() => zoomBy(1.2)} title="Vergrößern">
           +

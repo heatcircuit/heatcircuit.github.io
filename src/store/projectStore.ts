@@ -52,6 +52,8 @@ export interface ProjectState {
   /** Bauteil-id, für das der Formelrechner offen ist, sonst null. */
   formulaFor: string | null;
   openFormula: (id: string | null) => void;
+  /** Zählt hoch, wenn etwas in die Zwischenablage kopiert wurde (für die Anzeige). */
+  clipboardStamp: number;
 
   /** Beim Verbinden: zuerst angeklickter Knoten (id), sonst null. */
   connectFrom: string | null;
@@ -71,6 +73,13 @@ export interface ProjectState {
   setSelection: (ids: string[]) => void;
   setTool: (tool: Tool) => void;
   setNotice: (notice: Notice | null) => void;
+}
+
+/** Auswahl auf Objekte beschränken, die es im Projekt gibt (z. B. nach Undo). */
+function existing(project: Project, ids: string[]): string[] {
+  const all = new Set([...project.nodes.map((n) => n.id), ...project.elements.map((e) => e.id)]);
+  const kept = ids.filter((id) => all.has(id));
+  return kept.length === ids.length ? ids : kept;
 }
 
 export const useProjectStore = create<ProjectState>()((set, get) => ({
@@ -93,6 +102,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   setTimeIndex: (timeIndex) => set({ timeIndex }),
   formulaFor: null,
   openFormula: (formulaFor) => set({ formulaFor }),
+  clipboardStamp: 0,
 
   commit: (mutate, options) => {
     const { project, past } = get();
@@ -112,14 +122,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
     const { project, past, future } = get();
     const previous = past[past.length - 1];
     if (!previous) return;
-    set({ project: previous, past: past.slice(0, -1), future: [project, ...future], dirty: true });
+    set({ project: previous, past: past.slice(0, -1), future: [project, ...future], dirty: true, selection: existing(previous, get().selection) });
   },
 
   redo: () => {
     const { project, past, future } = get();
     const next = future[0];
     if (!next) return;
-    set({ project: next, past: [...past, project], future: future.slice(1), dirty: true });
+    set({ project: next, past: [...past, project], future: future.slice(1), dirty: true, selection: existing(next, get().selection) });
   },
 
   replaceProject: (project, options) =>

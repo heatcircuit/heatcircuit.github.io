@@ -320,7 +320,7 @@ Prinzip: **Rechenkern (`model`, `physics`, `solver`, `fitting`) ist völlig unab
 | **3 – Tabelle + stationär** ✅ | Automatische Bauteiltabelle, Kapazitäten, Quellen & Fluidstrom, Plausibilitätsprüfung, stationärer Löser, Temperaturen im Editor | **Erstes nutzbares Werkzeug** (erledigt 15.12.2026) |
 | **4 – Dynamisch** ✅ | Zeitabhängige Quellen und Fluidströme (Sprung, Rampe, Sinus, Zeitreihe), implizites Euler / Crank-Nicolson, Rechnung im Web Worker mit Fortschritt und Abbrechen, Zeitverlaufsdiagramm, Zeitschieber fürs Schaltbild, CSV-Export | erledigt 15.12.2026 |
 | **5 – Formelrechner** ✅ | Dialog mit Formeln, Materialbibliothek, Konvektionskorrelationen, Strahlung inkl. Nichtlinearität | Komfortable Parametrierung (erledigt 15.12.2026) |
-| **6 – Einrasthilfe Komfort** | Befehle Ausrichten/Verteilen, Kopieren/Einfügen (Hilfslinien und Drehen bereits in Phase 2) | Komfortabler Editor |
+| **6 – Einrasthilfe Komfort** ✅ | Befehle Ausrichten/Verteilen, Kopieren/Einfügen (Hilfslinien und Drehen bereits in Phase 2) | Komfortabler Editor (erledigt 15.12.2026) |
 | **7 – Fitting** | CSV-Import, Zuordnung, Levenberg-Marquardt, Live-Fortschritt, Ergebnisübernahme | Parameteridentifikation |
 | **8 – Veröffentlichung** | Beispielprojekte (Solarkollektor, Wand, Kühlkörper), Kurzanleitung, Hosting, Feinschliff | Öffentlich erreichbare Version 1.0 |
 
