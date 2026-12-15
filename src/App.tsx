@@ -1,0 +1,105 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, type Viewport } from './editor/Canvas';
+import { validateProject } from './model/validate';
+import { BottomPanel } from './panels/BottomPanel';
+import { ComponentTable, IssuesList } from './panels/ComponentTable';
+import { MenuBar } from './panels/MenuBar';
+import { Toolbar } from './panels/Toolbar';
+import { saveProjectToFile } from './store/fileActions';
+import { useProjectStore } from './store/projectStore';
+
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+}
+
+export function App() {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const project = useProjectStore((s) => s.project);
+  const tool = useProjectStore((s) => s.tool);
+  const notice = useProjectStore((s) => s.notice);
+  const issues = useMemo(() => validateProject(project), [project]);
+  const [zoom, setZoom] = useState(1);
+  const onViewportChange = useMemo(() => (v: Viewport) => setZoom(v.scale), []);
+
+  // Tastenkürzel
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const s = useProjectStore.getState();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveProjectToFile();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        fileInputRef.current?.click();
+        return;
+      }
+      if (isTyping(e.target)) return;
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        s.undo();
+      } else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        s.redo();
+      } else if (e.key === 'Escape') {
+        s.setTool('select');
+        s.setSelection([]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Warnung beim Schließen mit ungespeicherten Änderungen
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (useProjectStore.getState().dirty) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, []);
+
+  // Hinweise nach einigen Sekunden ausblenden
+  useEffect(() => {
+    if (!notice || notice.kind === 'error') return;
+    const t = setTimeout(() => useProjectStore.getState().setNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  return (
+    <div className="app">
+      <MenuBar fileInputRef={fileInputRef} />
+      <Toolbar />
+      <main className="center">
+        <Canvas onViewportChange={onViewportChange} />
+        <BottomPanel />
+      </main>
+      <aside className="right-panel">
+        <ComponentTable issues={issues} />
+        <IssuesList issues={issues} />
+      </aside>
+      <footer className="statusbar">
+        <span>
+          Werkzeug: <b>{tool === 'select' ? 'Auswahl' : tool === 'node' ? 'Knoten' : tool}</b>
+          {tool !== 'select' && <span className="muted"> (Zeichnen folgt in Phase 2)</span>}
+        </span>
+        <span>
+          {project.nodes.length} Knoten · {project.elements.length} Bauteile
+        </span>
+        <span>Zoom {Math.round(zoom * 100)} %</span>
+        {notice && (
+          <span className={`notice ${notice.kind}`} role="status">
+            {notice.text}
+            {notice.kind === 'error' && (
+              <button type="button" onClick={() => useProjectStore.getState().setNotice(null)} aria-label="Meldung schließen">
+                ×
+              </button>
+            )}
+          </span>
+        )}
+      </footer>
+    </div>
+  );
+}
