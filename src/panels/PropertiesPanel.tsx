@@ -1,10 +1,12 @@
 /** Eigenschaften des gewählten Objekts (bei genau einer Auswahl). */
 import { useEffect, useState } from 'react';
 import { checkRename, renameItem, reverseFlow, setElementValue, setNodeT0, updateRadiation } from '../model/edit';
-import { ELEMENT_INFO, isTwoTerminal, type CircuitElement, type RadiationParams, type ThermalNode } from '../model/types';
+import { ELEMENT_INFO, isTwoTerminal, TIME_DEPENDENT_TYPES, type CircuitElement, type RadiationParams, type ThermalNode } from '../model/types';
+import { formatDuration } from '../solver/exportCsv';
 import { useProjectStore } from '../store/projectStore';
 import { NumberInput } from '../ui/NumberInput';
 import { formatNumber } from '../ui/format';
+import { TimeValueField } from './TimeValueField';
 
 function NameField({ id, name }: { id: string; name: string }) {
   const commit = useProjectStore((s) => s.commit);
@@ -129,12 +131,23 @@ function ValueField({ el }: { el: CircuitElement }) {
 function ResultLine({ id, isNode }: { id: string; isNode: boolean }) {
   const sim = useProjectStore((s) => s.simulation);
   const project = useProjectStore((s) => s.project);
-  if (!sim || sim.kind !== 'steady' || sim.project !== project) return null;
-  const v = isNode ? sim.result.temperatures.get(id) : sim.result.flows.get(id);
+  const timeIndex = useProjectStore((s) => s.timeIndex);
+  if (!sim || sim.kind === 'failed' || sim.project !== project) return null;
+  let v: number | undefined;
+  let when = 'stationär';
+  if (sim.kind === 'steady') {
+    v = isNode ? sim.result.temperatures.get(id) : sim.result.flows.get(id);
+  } else {
+    const i = Math.min(timeIndex, sim.result.times.length - 1);
+    v = (isNode ? sim.result.temperatures.get(id) : sim.result.flows.get(id))?.[i];
+    when = `t = ${formatDuration(sim.result.times[i])}`;
+  }
   if (v === undefined) return null;
   return (
     <div className="prop result-line">
-      <span>{isNode ? 'Temperatur (stationär)' : 'Wärmestrom (stationär)'}</span>
+      <span>
+        {isNode ? 'Temperatur' : 'Wärmestrom'} ({when})
+      </span>
       <b>
         {formatNumber(Number(v.toFixed(isNode ? 2 : 3)))} {isNode ? '°C' : 'W'}
       </b>
@@ -182,7 +195,14 @@ export function PropertiesPanel() {
             </span>
           </div>
         )}
-        {el && (el.type === 'RAD' ? <RadiationFields el={el} /> : <ValueField el={el} />)}
+        {el &&
+          (el.type === 'RAD' ? (
+            <RadiationFields el={el} />
+          ) : TIME_DEPENDENT_TYPES.includes(el.type) ? (
+            <TimeValueField key={el.id} el={el} valueField={<ValueField el={el} />} />
+          ) : (
+            <ValueField el={el} />
+          ))}
         <ResultLine id={id} isNode={!!node} />
       </div>
     </section>

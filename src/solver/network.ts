@@ -7,6 +7,7 @@
  * - Intern wird in Kelvin gerechnet.
  */
 import { ELEMENT_INFO, isTwoTerminal, type Project, type RadiationParams } from '../model/types';
+import { isTimeDependent, valueFunction } from '../model/timeFunctions';
 import { validateProject } from '../model/validate';
 import { Matrix } from './linalg';
 
@@ -34,8 +35,28 @@ export interface FlowLink {
   id: string;
   from: string;
   to: string;
-  /** ṁ·cₚ in W/K */
+  /** ṁ·cₚ in W/K (aktueller Wert) */
   W: number;
+  /** Zeitverlauf von W, falls zeitabhängig */
+  fn?: (t: number) => number;
+}
+
+/** Feste Temperatur (Temperaturquelle) */
+export interface FixedNode {
+  /** aktueller Wert in K */
+  T: number;
+  /** Element-id der Quelle */
+  source: string;
+  /** Zeitverlauf in °C, falls zeitabhängig */
+  fn?: (t: number) => number;
+}
+
+export interface HeatSource {
+  id: string;
+  node: string;
+  /** aktueller Wert in W */
+  Q: number;
+  fn?: (t: number) => number;
 }
 
 export interface Network {
@@ -43,16 +64,28 @@ export interface Network {
   unknowns: string[];
   /** Knoten-id → Index der Unbekannten. */
   index: Map<string, number>;
-  /** Feste Knoten (Temperaturquelle): Knoten-id → { T in K, Element-id der Quelle } */
-  fixed: Map<string, { T: number; source: string }>;
+  /** Feste Knoten (Temperaturquelle): Knoten-id → Wert */
+  fixed: Map<string, FixedNode>;
   conductors: Conductor[];
   flows: FlowLink[];
-  /** Wärmestromquellen: Knoten-id → Summe Q in W */
-  heat: { id: string; node: string; Q: number }[];
+  /** Wärmestromquellen */
+  heat: HeatSource[];
   /** Kapazitäten (für die dynamische Simulation) */
   capacities: { id: string; node: string; C: number }[];
   nodeNames: Map<string, string>;
   hasNonlinear: boolean;
+  /** Gibt es zeitabhängige Quellen oder Fluidströme? */
+  timeDependent: boolean;
+  /** Ändert sich die Matrix mit der Zeit (zeitabhängiger Fluidstrom)? */
+  flowsTimeDependent: boolean;
+}
+
+/** Setzt alle zeitabhängigen Werte des Netzes auf den Zeitpunkt t (s). */
+export function setTime(net: Network, t: number): void {
+  if (!net.timeDependent) return;
+  for (const f of net.fixed.values()) if (f.fn) f.T = f.fn(t) + KELVIN;
+  for (const h of net.heat) if (h.fn) h.Q = h.fn(t);
+  for (const f of net.flows) if (f.fn) f.W = f.fn(t);
 }
 
 /**
@@ -102,20 +135,41 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
   );
   const nodeNames = new Map(project.nodes.map((n) => [n.id, n.name]));
 
-  const fixed = new Map<string, { T: number; source: string }>();
+  const fixed = new Map<string, FixedNode>();
   const conductors: Conductor[] = [];
   const flows: FlowLink[] = [];
   const heat: Network['heat'] = [];
   const capacities: Network['capacities'] = [];
   let hasNonlinear = false;
+  let timeDependent = false;
+  let flowsTimeDependent = false;
 
   for (const e of project.elements) {
-    if (e.series) {
-      issues.push({
-        severity: 'error',
-        message: `${e.name}: Zeitreihen werden in der stationären Rechnung nicht unterstützt`,
-        ref: e.id,
-      });
+    if (isTimeDependent(e)) {
+      const fn = valueFunction(e, project.series);
+      if (!fn) continue; // fehlende Zeitreihe ist bereits gemeldet
+      const series = e.series ? project.series.find((s) => s.id === e.series) : undefined;
+      switch (e.type) {
+        case 'TSRC':
+          fixed.set(e.a, { T: fn(0) + KELVIN, source: e.id, fn });
+          timeDependent = true;
+          break;
+        case 'QSRC':
+          heat.push({ id: e.id, node: e.a, Q: fn(0), fn });
+          timeDependent = true;
+          break;
+        case 'FLOW':
+          if (series && series.v.some((v) => !(v > 0))) {
+            issues.push({ severity: 'error', message: `${e.name}: Fluidstrom muss immer größer als 0 sein`, ref: e.id });
+          } else if (isTwoTerminal(e)) {
+            flows.push({ id: e.id, from: e.a, to: e.b, W: fn(0), fn });
+            timeDependent = true;
+            flowsTimeDependent = true;
+          }
+          break;
+        default:
+          issues.push({ severity: 'error', message: `${e.name}: Zeitverläufe sind nur bei Quellen und Fluidströmen möglich`, ref: e.id });
+      }
       continue;
     }
     if (e.type === 'RAD' && isTwoTerminal(e) && e.rad?.mode === 'nonlinear') {
@@ -211,7 +265,7 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
   const unknowns = project.nodes.filter((n) => !fixed.has(n.id)).map((n) => n.id);
   const index = new Map(unknowns.map((id, i) => [id, i]));
   return {
-    net: { unknowns, index, fixed, conductors, flows, heat, capacities, nodeNames, hasNonlinear },
+    net: { unknowns, index, fixed, conductors, flows, heat, capacities, nodeNames, hasNonlinear, timeDependent, flowsTimeDependent },
     issues,
   };
 }

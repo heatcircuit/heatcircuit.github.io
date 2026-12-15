@@ -1,3 +1,4 @@
+import { PROFILE_LABELS } from '../model/timeFunctions';
 /**
  * Bauteiltabelle: entsteht automatisch aus dem Schaltbild.
  * Werte sind direkt in der Tabelle editierbar.
@@ -37,7 +38,13 @@ function elementRow(e: CircuitElement, nodeName: (id: string) => string): Row {
     ? `${nodeName(e.a)} ${e.type === 'FLOW' ? '→' : '–'} ${nodeName(e.b)}`
     : nodeName(e.a);
   const radNonlinear = isTwoTerminal(e) && e.type === 'RAD' && e.rad?.mode === 'nonlinear';
-  const special = e.series ? 'Zeitreihe' : radNonlinear ? 'nichtlinear (ε, A)' : undefined;
+  const special = e.series
+    ? 'Zeitreihe'
+    : e.profile
+      ? PROFILE_LABELS[e.profile.kind]
+      : radNonlinear
+        ? 'nichtlinear (ε, A)'
+        : undefined;
   return {
     id: e.id,
     type: e.type,

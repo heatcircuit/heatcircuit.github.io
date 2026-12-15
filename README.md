@@ -32,6 +32,14 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Prüfung vor dem Rechnen: fehlende Werte, fehlende Temperaturquelle, Knotengruppen ohne Bezugstemperatur, unbestimmter Fluideintritt
 - Ergebnisse: Temperaturen farbig an den Knoten, Wärmeströme an den Bauteilen, Ergebnistabellen, Energiebilanz
 
+**Phase 4 – Dynamische Simulation** (fertig)
+
+- Quellen und Fluidströme wahlweise konstant, als Funktion (Sprung, Rampe, Sinus mit Vorschau) oder als Zeitreihe (aus Excel einfügen oder CSV/TXT laden; linear interpoliert)
+- Einstellungen: Endzeit, Zeitschritt, Verfahren (implizites Euler oder Crank-Nicolson), Anfangszustand (Anfangstemperaturen oder stationäre Lösung)
+- Rechnung im Hintergrund (Web Worker) mit Fortschrittsanzeige und Abbrechen
+- Ergebnisse: Zeitverlaufsdiagramm für Temperaturen oder Wärmeströme (bis 8 Kurven, Zoom per Ziehen), Zeitschieber/Klick ins Diagramm zeigt die Werte des Zeitpunkts im Schaltbild, CSV-Export (Semikolon, Dezimalkomma)
+- Unterer Bereich in der Höhe verstellbar (oberen Rand ziehen)
+
 ### Bedienung
 
 | Aktion | Wie |
@@ -40,7 +48,7 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 | Zoom | Mausrad, Knöpfe unten rechts, ⤢ = alles anzeigen |
 | Einrasten aus | Alt gedrückt halten |
 | Abbrechen / Werkzeug beenden | Esc |
-| Stationär berechnen | Strg+Enter |
+| Berechnen (stationär oder dynamisch) | Strg+Enter |
 
 ## Entwicklung
 

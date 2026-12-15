@@ -9,9 +9,11 @@ import {
   isTwoTerminal,
   type CircuitElement,
   type OneTerminalType,
+  type Profile,
   type Project,
   type RadiationParams,
   type ThermalNode,
+  type TimeSeries,
   type TwoTerminalType,
 } from './types';
 import { checkName } from './validate';
@@ -132,6 +134,9 @@ export function deleteItems(draft: Project, ids: Iterable<string>): { nodes: num
   draft.elements = draft.elements.filter(
     (e) => !set.has(e.id) && remaining.has(e.a) && (!isTwoTerminal(e) || remaining.has(e.b)),
   );
+  // Zeitreihen gelöschter Bauteile mit entfernen
+  const elementIds = new Set(draft.elements.map((e) => e.id));
+  draft.series = draft.series.filter((s) => !s.owner || elementIds.has(s.owner));
   return { nodes: nodesBefore - draft.nodes.length, elements: elementsBefore - draft.elements.length };
 }
 
@@ -182,6 +187,38 @@ export function updateRadiation(draft: Project, id: string, patch: Partial<Radia
     if (next[k] === undefined) delete next[k];
   }
   e.rad = next;
+}
+
+/** Eigene Zeitreihe eines Bauteils entfernen (falls vorhanden). */
+function dropOwnedSeries(draft: Project, e: CircuitElement): void {
+  if (e.series) draft.series = draft.series.filter((s) => !(s.id === e.series && s.owner === e.id));
+  e.series = null;
+}
+
+/** Zeitverlauf als Funktion setzen (null = konstanter Wert). Entfernt eine Zeitreihe. */
+export function setProfile(draft: Project, id: string, profile: Profile | null): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (!e) return;
+  dropOwnedSeries(draft, e);
+  e.profile = profile;
+}
+
+/** Zeitreihe (Tabelle) für ein Bauteil setzen; ersetzt Funktion und frühere Zeitreihe. */
+export function setElementSeries(draft: Project, id: string, data: { t: number[]; v: number[] }, unit: string): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (!e) return;
+  e.profile = null;
+  const own = e.series ? draft.series.find((s) => s.id === e.series && s.owner === e.id) : undefined;
+  if (own) {
+    own.t = [...data.t];
+    own.v = [...data.v];
+    own.name = e.name;
+    own.unit = unit;
+  } else {
+    const s: TimeSeries = { id: newId('s'), name: e.name, unit, t: [...data.t], v: [...data.v], owner: e.id };
+    draft.series.push(s);
+    e.series = s.id;
+  }
 }
 
 /** Fließrichtung eines Fluidstroms umkehren (Eintritt ⇄ Austritt). */

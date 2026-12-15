@@ -16,6 +16,7 @@ import {
   type FitSettings,
   type FormulaRef,
   type OneTerminalType,
+  type Profile,
   type Project,
   type RadiationParams,
   type SimulationSettings,
@@ -103,6 +104,33 @@ function parseFormula(v: unknown, path: string): FormulaRef | null {
   return { kind: str(o.kind, `${path}.kind`), inputs };
 }
 
+function parseProfile(v: unknown, path: string): Profile | null {
+  if (v === null || v === undefined) return null;
+  const o = obj(v, path);
+  switch (o.kind) {
+    case 'step':
+      return { kind: 'step', before: num(o.before, `${path}.before`), after: num(o.after, `${path}.after`), t: num(o.t, `${path}.t`) };
+    case 'ramp':
+      return {
+        kind: 'ramp',
+        from: num(o.from, `${path}.from`),
+        to: num(o.to, `${path}.to`),
+        t0: num(o.t0, `${path}.t0`),
+        t1: num(o.t1, `${path}.t1`),
+      };
+    case 'sine':
+      return {
+        kind: 'sine',
+        mean: num(o.mean, `${path}.mean`),
+        amplitude: num(o.amplitude, `${path}.amplitude`),
+        period: num(o.period, `${path}.period`),
+        phase: o.phase === undefined ? 0 : num(o.phase, `${path}.phase`),
+      };
+    default:
+      return fail(`${path}.kind`, '"step", "ramp" oder "sine"');
+  }
+}
+
 function parseFit(v: unknown, path: string): FitSettings | null {
   if (v === null || v === undefined) return null;
   const o = obj(v, path);
@@ -126,6 +154,7 @@ function parseElement(v: unknown, path: string): CircuitElement {
     y: num(o.y, `${path}.y`),
     value: numOrNull(o.value, `${path}.value`),
     series: o.series === undefined || o.series === null ? null : str(o.series, `${path}.series`),
+    profile: parseProfile(o.profile, `${path}.profile`),
     formula: parseFormula(o.formula, `${path}.formula`),
     fit: parseFit(o.fit, `${path}.fit`),
     a: str(o.a, `${path}.a`),
@@ -149,7 +178,9 @@ function parseSeries(v: unknown, path: string): TimeSeries {
   const t = arr(o.t, `${path}.t`).map((x, i) => num(x, `${path}.t[${i}]`));
   const values = arr(o.v, `${path}.v`).map((x, i) => num(x, `${path}.v[${i}]`));
   if (t.length !== values.length) fail(path, 'gleich viele Zeitpunkte und Werte');
-  return { id: str(o.id, `${path}.id`), name: str(o.name, `${path}.name`), unit: str(o.unit ?? '', `${path}.unit`), t, v: values };
+  const s: TimeSeries = { id: str(o.id, `${path}.id`), name: str(o.name, `${path}.name`), unit: str(o.unit ?? '', `${path}.unit`), t, v: values };
+  if (o.owner !== undefined) s.owner = str(o.owner, `${path}.owner`);
+  return s;
 }
 
 function parseSimulation(v: unknown, path: string): SimulationSettings {
@@ -161,6 +192,7 @@ function parseSimulation(v: unknown, path: string): SimulationSettings {
     tEnd: o.tEnd === undefined ? d.tEnd : num(o.tEnd, `${path}.tEnd`),
     dt: o.dt === undefined ? d.dt : num(o.dt, `${path}.dt`),
     method: o.method === 'crank_nicolson' ? 'crank_nicolson' : 'implicit_euler',
+    initial: o.initial === 'steady' ? 'steady' : 'T0',
   };
 }
 
