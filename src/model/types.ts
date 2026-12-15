@@ -61,6 +61,18 @@ export interface FitSettings {
   max?: number;
 }
 
+/**
+ * Zeitverlauf als Funktion (Alternative zu einer Tabelle/Zeitreihe).
+ * Zeiten in Sekunden, Werte in der Einheit des Bauteils.
+ */
+export type Profile =
+  | { kind: 'step'; before: number; after: number; t: number }
+  | { kind: 'ramp'; from: number; to: number; t0: number; t1: number }
+  | { kind: 'sine'; mean: number; amplitude: number; period: number; phase: number };
+
+/** Bauteiltypen, deren Wert zeitabhängig sein darf. */
+export const TIME_DEPENDENT_TYPES: readonly ElementType[] = ['TSRC', 'QSRC', 'FLOW'];
+
 interface ElementBase {
   id: string;
   name: string;
@@ -74,6 +86,8 @@ interface ElementBase {
   value: number | null;
   /** Optionale Zeitreihe (id aus Project.series) statt konstantem Wert. */
   series?: string | null;
+  /** Optionaler Zeitverlauf als Funktion statt konstantem Wert. */
+  profile?: Profile | null;
   formula?: FormulaRef | null;
   fit?: FitSettings | null;
 }
@@ -104,6 +118,8 @@ export interface TimeSeries {
   /** Zeitpunkte in Sekunden. */
   t: number[];
   v: number[];
+  /** Bauteil-id, wenn die Zeitreihe zu genau einem Bauteil gehört (wird mit ihm gelöscht). */
+  owner?: string;
 }
 
 export interface SimulationSettings {
@@ -113,6 +129,8 @@ export interface SimulationSettings {
   /** Zeitschritt in s */
   dt: number;
   method: 'implicit_euler' | 'crank_nicolson';
+  /** Anfangszustand: Anfangstemperaturen der Knoten oder stationäre Lösung bei t = 0. */
+  initial: 'T0' | 'steady';
 }
 
 export interface ProjectMeta {

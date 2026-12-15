@@ -4,13 +4,63 @@
  * aktuellen Temperaturen berechnen, lösen, wiederholen bis zur Konvergenz.
  */
 import type { Project } from '../model/types';
-import { luDecompose, luSolve, SingularMatrixError } from './linalg';
-import { assemble, buildNetwork, KELVIN, SIGMA, type Network, type SimIssue } from './network';
+import { luDecompose, luSolve, SingularMatrixError, type Matrix } from './linalg';
+import { assemble, buildNetwork, KELVIN, setTime, SIGMA, type Network, type SimIssue } from './network';
 
 export interface SteadyOptions {
   maxIterations?: number;
   /** Abbruch, wenn sich keine Temperatur mehr als tol (K) ändert. */
   tol?: number;
+  /** Zeitpunkt (s) für zeitabhängige Werte; Standard 0. */
+  time?: number;
+}
+
+export interface IterationResult {
+  x: Float64Array;
+  iterations: number;
+  converged: boolean;
+  maxDelta: number;
+}
+
+/**
+ * Löst A·x = b für das Netz; bei nichtlinearer Strahlung per Picard-Iteration.
+ * `modify` kann A und b vor dem Lösen ergänzen (z. B. Kapazitätsterme der
+ * dynamischen Rechnung). Wirft SingularMatrixError.
+ */
+export function iterateNetwork(
+  net: Network,
+  start: Float64Array,
+  maxIter: number,
+  tol: number,
+  modify?: (A: Matrix, b: Float64Array) => void,
+): IterationResult {
+  let x = start;
+  const temp = (id: string) => net.fixed.get(id)?.T ?? x[net.index.get(id)!];
+  if (net.unknowns.length === 0) return { x, iterations: 0, converged: true, maxDelta: 0 };
+  for (let it = 1; ; it++) {
+    const { A, b } = assemble(net, temp);
+    modify?.(A, b);
+    const next = luSolve(luDecompose(A), b);
+    if (!net.hasNonlinear) return { x: next, iterations: it, converged: true, maxDelta: 0 };
+    let maxDelta = 0;
+    for (let i = 0; i < next.length; i++) {
+      if (!(next[i] > 0)) next[i] = 1; // physikalisch unsinnige Zwischenwerte abfangen
+      maxDelta = Math.max(maxDelta, Math.abs(next[i] - x[i]));
+    }
+    x = next;
+    if (maxDelta < tol) return { x, iterations: it, converged: true, maxDelta };
+    if (it >= maxIter) return { x, iterations: it, converged: false, maxDelta };
+  }
+}
+
+/** Fehlermeldung für eine singuläre Matrix. */
+export function singularIssue(net: Network, err: SingularMatrixError): SimIssue {
+  const name = net.nodeNames.get(net.unknowns[err.index]) ?? '?';
+  return {
+    severity: 'error',
+    message: `Gleichungssystem nicht lösbar – die Temperatur von Knoten „${name}“ ist nicht bestimmt. Häufige Ursache: Knoten hängt nur am Eintritt eines Fluidstroms.`,
+    ref: net.unknowns[err.index],
+  };
 }
 
 export interface EnergyBalance {
@@ -49,6 +99,14 @@ export function solveSteady(project: Project, options: SteadyOptions = {}): Stea
   if (!net) return { ok: false, issues };
   const maxIter = options.maxIterations ?? 200;
   const tol = options.tol ?? 1e-6;
+  const time = options.time ?? 0;
+  if (net.timeDependent) {
+    setTime(net, time);
+    issues.push({
+      severity: 'warning',
+      message: `Zeitabhängige Werte: stationär mit dem Wert bei t = ${time} s gerechnet.`,
+    });
+  }
 
   // Startwerte: Anfangstemperaturen der Knoten
   const T0 = new Map(project.nodes.map((n) => [n.id, n.T0 + KELVIN]));
@@ -57,54 +115,24 @@ export function solveSteady(project: Project, options: SteadyOptions = {}): Stea
 
   let iterations = 0;
   try {
-    if (net.unknowns.length > 0) {
-      for (;;) {
-        iterations += 1;
-        const { A, b } = assemble(net, temp);
-        const next = luSolve(luDecompose(A), b);
-        if (!net.hasNonlinear) {
-          x = next;
-          break;
-        }
-        let maxDelta = 0;
-        for (let i = 0; i < next.length; i++) {
-          if (!(next[i] > 0)) next[i] = 1; // physikalisch unsinnige Zwischenwerte abfangen
-          maxDelta = Math.max(maxDelta, Math.abs(next[i] - x[i]));
-        }
-        x = next;
-        if (maxDelta < tol) break;
-        if (iterations >= maxIter) {
-          issues.push({
-            severity: 'warning',
-            message: `Strahlungsiteration nach ${maxIter} Schritten nicht vollständig konvergiert (Änderung ${maxDelta.toExponential(1)} K).`,
-          });
-          break;
-        }
-      }
+    const r = iterateNetwork(net, x, maxIter, tol);
+    x = r.x;
+    iterations = r.iterations;
+    if (!r.converged) {
+      issues.push({
+        severity: 'warning',
+        message: `Strahlungsiteration nach ${maxIter} Schritten nicht vollständig konvergiert (Änderung ${r.maxDelta.toExponential(1)} K).`,
+      });
     }
   } catch (err) {
-    if (err instanceof SingularMatrixError) {
-      const name = net.nodeNames.get(net.unknowns[err.index]) ?? '?';
-      return {
-        ok: false,
-        issues: [
-          ...issues,
-          {
-            severity: 'error',
-            message: `Gleichungssystem nicht lösbar – die Temperatur von Knoten „${name}“ ist nicht bestimmt. Häufige Ursache: Knoten hängt nur am Eintritt eines Fluidstroms.`,
-            ref: net.unknowns[err.index],
-          },
-        ],
-      };
-    }
+    if (err instanceof SingularMatrixError) return { ok: false, issues: [...issues, singularIssue(net, err)] };
     throw err;
   }
-
   return { ok: true, ...evaluate(project, net, temp), iterations, issues };
 }
 
 /** Wärmeströme und Energiebilanz aus den Temperaturen berechnen. */
-function evaluate(project: Project, net: Network, temp: (id: string) => number) {
+export function evaluate(project: Project, net: Network, temp: (id: string) => number) {
   const temperatures = new Map<string, number>();
   for (const n of project.nodes) temperatures.set(n.id, temp(n.id) - KELVIN);
 

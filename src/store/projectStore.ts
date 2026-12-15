@@ -9,6 +9,7 @@ import { createEmptyProject } from '../model/factory';
 import type { ElementType, Project } from '../model/types';
 import type { SimIssue } from '../solver/network';
 import type { SteadyResult } from '../solver/steady';
+import type { TransientResult } from '../solver/transient';
 
 export const HISTORY_LIMIT = 100;
 
@@ -21,6 +22,7 @@ export interface Notice {
 
 export type SimulationState =
   | { kind: 'steady'; project: Project; result: SteadyResult }
+  | { kind: 'transient'; project: Project; result: TransientResult }
   | { kind: 'failed'; project: Project; issues: SimIssue[] };
 
 export interface ProjectState {
@@ -41,6 +43,12 @@ export interface ProjectState {
    */
   simulation: SimulationState | null;
   setSimulation: (s: SimulationState | null) => void;
+  /** Laufende dynamische Rechnung (Fortschritt 0…1), sonst null. */
+  running: { progress: number } | null;
+  setRunning: (r: { progress: number } | null) => void;
+  /** Gewählter Zeitpunkt (Index in result.times) für die Anzeige im Schaltbild. */
+  timeIndex: number;
+  setTimeIndex: (i: number) => void;
 
   /** Beim Verbinden: zuerst angeklickter Knoten (id), sonst null. */
   connectFrom: string | null;
@@ -74,7 +82,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
 
   connectFrom: null,
   simulation: null,
-  setSimulation: (simulation) => set({ simulation }),
+  setSimulation: (simulation) =>
+    set({ simulation, timeIndex: simulation?.kind === 'transient' ? simulation.result.times.length - 1 : 0 }),
+  running: null,
+  setRunning: (running) => set({ running }),
+  timeIndex: 0,
+  setTimeIndex: (timeIndex) => set({ timeIndex }),
 
   commit: (mutate, options) => {
     const { project, past } = get();

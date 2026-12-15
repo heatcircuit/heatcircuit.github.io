@@ -17,7 +17,7 @@ export function newId(prefix: string): string {
 }
 
 export function defaultSimulation(): SimulationSettings {
-  return { mode: 'steady', tEnd: 3600, dt: 10, method: 'implicit_euler' };
+  return { mode: 'steady', tEnd: 3600, dt: 10, method: 'implicit_euler', initial: 'T0' };
 }
 
 export function createEmptyProject(title = 'Neues Projekt', now = new Date()): Project {

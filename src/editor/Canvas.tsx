@@ -414,19 +414,45 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
 
   // Ergebnisse der letzten Rechnung einblenden (nur wenn sie zum aktuellen Stand passen)
   const simulation = useProjectStore((s) => s.simulation);
+  const timeIndex = useProjectStore((s) => s.timeIndex);
+  // Dynamisch: Farbskala über den ganzen Zeitraum, damit Farben zwischen Zeitpunkten vergleichbar sind
+  const transientRange = useMemo(() => {
+    if (simulation?.kind !== 'transient') return null;
+    let min = Infinity;
+    let max = -Infinity;
+    for (const arr of simulation.result.temperatures.values()) {
+      for (const v of arr) {
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+    }
+    return { min, max };
+  }, [simulation]);
   const overlay = useMemo(() => {
-    if (!simulation || simulation.kind !== 'steady' || simulation.project !== project) return null;
-    const temps = [...simulation.result.temperatures.values()];
-    const min = Math.min(...temps);
-    const max = Math.max(...temps);
+    if (!simulation || simulation.kind === 'failed' || simulation.project !== project) return null;
+    let temperatures: Map<string, number>;
+    let flows: Map<string, number>;
+    let min: number;
+    let max: number;
+    if (simulation.kind === 'steady') {
+      ({ temperatures, flows } = simulation.result);
+      const temps = [...temperatures.values()];
+      min = Math.min(...temps);
+      max = Math.max(...temps);
+    } else {
+      const i = Math.min(timeIndex, simulation.result.times.length - 1);
+      temperatures = new Map([...simulation.result.temperatures].map(([id, arr]) => [id, arr[i]]));
+      flows = new Map([...simulation.result.flows].map(([id, arr]) => [id, arr[i]]));
+      ({ min, max } = transientRange!);
+    }
     const nodes = new Map<string, NodeResult>();
-    for (const [id, t] of simulation.result.temperatures) {
+    for (const [id, t] of temperatures) {
       nodes.set(id, { text: `${formatNumber(Number(t.toFixed(1)))} °C`, color: temperatureColor(t, min, max) });
     }
     const elements = new Map<string, string>();
-    for (const [id, q] of simulation.result.flows) elements.set(id, `Q̇ = ${formatNumber(Number(q.toFixed(1)))} W`);
+    for (const [id, q] of flows) elements.set(id, `Q̇ = ${formatNumber(Number(q.toFixed(1)))} W`);
     return { nodes, elements };
-  }, [simulation, project]);
+  }, [simulation, project, timeIndex, transientRange]);
   const selected = useMemo(() => new Set(selection), [selection]);
 
   const wires: React.ReactNode[] = [];

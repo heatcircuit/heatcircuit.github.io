@@ -395,9 +395,26 @@ button {
 .bottom-panel {
   border-top: 1px solid var(--border);
   background: var(--panel);
-  height: 180px;
+  height: 240px;
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+.resize-handle {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+  z-index: 5;
+}
+.resize-handle:hover {
+  background: linear-gradient(transparent 3px, var(--accent) 3px, var(--accent) 5px, transparent 5px);
+}
+.tab-body {
+  flex: 1;
+  min-height: 0;
 }
 .bottom-panel.collapsed {
   height: auto;
@@ -637,7 +654,7 @@ button {
 }
 .prop {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
+  grid-template-columns: minmax(84px, 36%) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   font-size: 12px;
@@ -662,11 +679,16 @@ button {
 }
 .prop-value {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   font-size: 13px;
 }
 .prop-value .num-input {
+  flex: 1 1 64px;
+  width: auto;
+  max-width: 140px;
   border-color: var(--border);
   background: #fff;
   text-align: left;
@@ -696,10 +718,19 @@ button.small {
   border-radius: 4px;
   overflow: hidden;
 }
+.prop .segmented {
+  justify-self: start;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.prop .segmented button {
+  padding: 3px 5px;
+  font-size: 11.5px;
+}
 .segmented button {
   border: none;
   background: #fff;
-  padding: 3px 8px;
+  padding: 3px 7px;
   font-size: 12px;
 }
 .segmented button + button {
@@ -817,6 +848,168 @@ button.small {
 }
 .node-heat {
   opacity: 0.35;
+}
+
+/* Dynamische Simulation */
+.sim-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 18px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.sim-settings label {
+  display: grid;
+  grid-template-columns: 100px 90px auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.sim-settings label > span:first-child {
+  color: var(--muted);
+}
+.sim-settings .num-input {
+  border-color: var(--border);
+  background: #fff;
+}
+.sim-settings select {
+  grid-column: 2 / span 3;
+  font: inherit;
+  padding: 2px 4px;
+}
+.sim-controls progress {
+  width: 160px;
+  accent-color: var(--accent);
+}
+.results-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.results-toolbar > button {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 4px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.time-slider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  flex: 1;
+  min-width: 220px;
+}
+.time-slider input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.time-slider b {
+  min-width: 80px;
+  font-variant-numeric: tabular-nums;
+}
+.transient-layout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.chart-box {
+  flex: 1;
+  min-width: 0;
+}
+.curve-list {
+  flex: 0 0 auto;
+  max-width: 300px;
+}
+.curve-list table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.curve-list th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid var(--border);
+}
+.curve-list td {
+  padding: 1px 8px 1px 0;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.curve-list td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.curve-list tr.selected td {
+  background: var(--accent-soft);
+}
+.curve-list input[type='checkbox'] {
+  vertical-align: middle;
+  margin: 0 4px 0 0;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.time-chart .u-legend {
+  font-size: 11px;
+  text-align: left;
+}
+.time-chart .u-legend .u-series th {
+  font-weight: 400;
+}
+.time-chart .u-legend .u-value {
+  font-variant-numeric: tabular-nums;
+}
+.time-chart .u-axis {
+  font-size: 11px;
+}
+.results-tab.transient.is-stale .transient-layout {
+  opacity: 0.5;
+}
+@media (max-width: 1100px) {
+  .transient-layout {
+    flex-direction: column;
+  }
+  .curve-list {
+    max-width: none;
+  }
+}
+
+/* Zeitverlauf im Eigenschaften-Bereich */
+.prop select {
+  font: inherit;
+  padding: 2px 4px;
+}
+.profile-preview {
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  background: #fff;
+  padding: 2px;
+}
+.series-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: 12px ui-monospace, Consolas, monospace;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 6px;
+  resize: vertical;
+}
+.series-actions {
+  display: flex;
+  gap: 6px;
+}
+p.prop-error {
+  margin: 0;
+  font-size: 12px;
 }
 
 /* Statusleiste */

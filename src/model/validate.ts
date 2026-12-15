@@ -1,4 +1,11 @@
-import { ELEMENT_INFO, isTwoTerminal, type Project } from './types';
+import { checkProfile } from './timeFunctions';
+import { ELEMENT_INFO, isTwoTerminal, type Profile, type Project } from './types';
+
+function profileExtremes(p: Profile): number[] {
+  if (p.kind === 'step') return [p.before, p.after];
+  if (p.kind === 'ramp') return [p.from, p.to];
+  return [p.mean - Math.abs(p.amplitude), p.mean + Math.abs(p.amplitude)];
+}
 
 export interface Issue {
   severity: 'error' | 'warning';
@@ -62,6 +69,14 @@ export function validateProject(project: Project): Issue[] {
     }
     if (e.type === 'TSRC') tsrcPerNode.set(e.a, (tsrcPerNode.get(e.a) ?? 0) + 1);
 
+    if (e.profile && !e.series) {
+      const err = checkProfile(e.profile);
+      if (err) issues.push({ severity: 'error', message: `${e.name}: ${err}`, ref: e.id });
+      if (e.type === 'FLOW' && Math.min(...profileExtremes(e.profile)) <= 0) {
+        issues.push({ severity: 'error', message: `${e.name}: Fluidstrom muss immer größer als 0 sein`, ref: e.id });
+      }
+      continue;
+    }
     if (e.series) {
       if (!seriesIds.has(e.series)) {
         issues.push({ severity: 'error', message: `${e.name}: Zeitreihe nicht gefunden`, ref: e.id });
