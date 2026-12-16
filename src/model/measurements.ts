@@ -5,6 +5,7 @@
  * gewählten Einheit) oder ein Datum/Uhrzeit sein.
  */
 import type { MeasuredData } from './fitting';
+import { tr } from '../i18n';
 
 export type TimeUnitId = 's' | 'min' | 'h' | 'd';
 export const TIME_FACTORS: Record<TimeUnitId, number> = { s: 1, min: 60, h: 3600, d: 86400 };
@@ -61,7 +62,7 @@ export interface ParseResult {
 
 export function parseMeasurements(text: string, unit: TimeUnitId, name = 'Messdaten'): ParseResult | { error: string } {
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '' && !l.trim().startsWith('#'));
-  if (lines.length < 2) return { error: 'Zu wenige Zeilen – erwartet werden eine Zeitspalte und mindestens eine Messspalte.' };
+  if (lines.length < 2) return { error: tr('Zu wenige Zeilen – erwartet werden eine Zeitspalte und mindestens eine Messspalte.') };
   const delim = detectDelimiter(lines);
   // Dezimalkomma, wenn das Trennzeichen kein Komma ist und Kommas in Zahlen vorkommen
   const decimalComma = delim !== ',' && lines.slice(0, 50).some((l) => /\d,\d/.test(l));
@@ -71,9 +72,9 @@ export function parseMeasurements(text: string, unit: TimeUnitId, name = 'Messda
   // Kopfzeilen: führende Zeilen, deren erste Spalte keine Zeit ist
   let start = 0;
   while (start < rows.length && !isTime(rows[start][0])) start++;
-  if (start >= rows.length) return { error: 'Keine Datenzeilen gefunden – die erste Spalte muss die Zeit enthalten.' };
+  if (start >= rows.length) return { error: tr('Keine Datenzeilen gefunden – die erste Spalte muss die Zeit enthalten.') };
   const width = Math.max(...rows.slice(start, start + 20).map((r) => r.length));
-  if (width < 2) return { error: 'Nur eine Spalte gefunden – Trennzeichen (; Tab , Leerzeichen) prüfen.' };
+  if (width < 2) return { error: tr('Nur eine Spalte gefunden – Trennzeichen (; Tab , Leerzeichen) prüfen.') };
   const header = start > 0 ? rows[start - 1] : [];
   const names: string[] = [];
   for (let j = 1; j < width; j++) {
@@ -104,15 +105,15 @@ export function parseMeasurements(text: string, unit: TimeUnitId, name = 'Messda
     if (t0 === null) t0 = time;
     const rel = time - t0;
     if (t.length > 0 && !(rel > t[t.length - 1])) {
-      return { error: `Zeit muss aufsteigend sein (Zeile ${i + 1})` };
+      return { error: tr('Zeit muss aufsteigend sein (Zeile {n})', { n: i + 1 }) };
     }
     t.push(rel);
     for (let j = 0; j < names.length; j++) cols[j].push(parseNumber(r[j + 1] ?? '', decimalComma));
   }
-  if (t.length < 2) return { error: 'Zu wenige Messzeitpunkte (mindestens 2).' };
+  if (t.length < 2) return { error: tr('Zu wenige Messzeitpunkte (mindestens 2).') };
   const columns = names
     .map((n, j) => ({ name: n, v: cols[j] }))
     .filter((c) => c.v.some((x) => x !== null));
-  if (columns.length === 0) return { error: 'Keine Messwerte gefunden.' };
+  if (columns.length === 0) return { error: tr('Keine Messwerte gefunden.') };
   return { data: { name, t, columns }, skipped, dateTime };
 }

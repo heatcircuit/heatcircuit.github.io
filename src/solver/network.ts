@@ -6,10 +6,11 @@
  * - Fluidstrom (FLOW) ist gerichtet: Der Austrittsknoten erhält W·(T_ein − T_aus).
  * - Intern wird in Kelvin gerechnet.
  */
-import { ELEMENT_INFO, isTwoTerminal, type Project, type RadiationParams } from '../model/types';
+import { isTwoTerminal, type Project, type RadiationParams } from '../model/types';
 import { isTimeDependent, valueFunction } from '../model/timeFunctions';
 import { validateProject } from '../model/validate';
 import { Matrix } from './linalg';
+import { t } from '../i18n';
 
 export const KELVIN = 273.15;
 /** Stefan-Boltzmann-Konstante in W/(m²·K⁴) */
@@ -111,18 +112,18 @@ function checkRad(name: string, r: RadiationParams | null | undefined, id: strin
   const bad = (msg: string) => issues.push({ severity: 'error', message: `${name}: ${msg}`, ref: id });
   // Fehlende ε₁/A₁ meldet bereits validateProject
   if (!r || r.epsilon1 === undefined || r.area1 === undefined) {
-    if (!r) bad('Strahlungsparameter fehlen');
+    if (!r) bad(t('Strahlungsparameter fehlen'));
     return;
   }
-  if (!(r.epsilon1 > 0 && r.epsilon1 <= 1)) bad('ε₁ muss zwischen 0 und 1 liegen');
-  if (!(r.area1 > 0)) bad('A₁ muss größer als 0 sein');
-  if (r.viewFactor !== undefined && !(r.viewFactor > 0 && r.viewFactor <= 1)) bad('Sichtfaktor F muss zwischen 0 und 1 liegen');
+  if (!(r.epsilon1 > 0 && r.epsilon1 <= 1)) bad(t('ε₁ muss zwischen 0 und 1 liegen'));
+  if (!(r.area1 > 0)) bad(t('A₁ muss größer als 0 sein'));
+  if (r.viewFactor !== undefined && !(r.viewFactor > 0 && r.viewFactor <= 1)) bad(t('Sichtfaktor F muss zwischen 0 und 1 liegen'));
   const has2 = r.epsilon2 !== undefined || r.area2 !== undefined;
   if (has2) {
-    if (r.epsilon2 === undefined || r.area2 === undefined) bad('für Fläche 2 bitte ε₂ und A₂ angeben (oder beide leer lassen)');
+    if (r.epsilon2 === undefined || r.area2 === undefined) bad(t('für Fläche 2 bitte ε₂ und A₂ angeben (oder beide leer lassen)'));
     else {
-      if (!(r.epsilon2 > 0 && r.epsilon2 <= 1)) bad('ε₂ muss zwischen 0 und 1 liegen');
-      if (!(r.area2 > 0)) bad('A₂ muss größer als 0 sein');
+      if (!(r.epsilon2 > 0 && r.epsilon2 <= 1)) bad(t('ε₂ muss zwischen 0 und 1 liegen'));
+      if (!(r.area2 > 0)) bad(t('A₂ muss größer als 0 sein'));
     }
   }
 }
@@ -160,7 +161,7 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
           break;
         case 'FLOW':
           if (series && series.v.some((v) => !(v > 0))) {
-            issues.push({ severity: 'error', message: `${e.name}: Fluidstrom muss immer größer als 0 sein`, ref: e.id });
+            issues.push({ severity: 'error', message: t('{name}: Fluidstrom muss immer größer als 0 sein', { name: e.name }), ref: e.id });
           } else if (isTwoTerminal(e)) {
             flows.push({ id: e.id, from: e.a, to: e.b, W: fn(0), fn });
             timeDependent = true;
@@ -168,7 +169,7 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
           }
           break;
         default:
-          issues.push({ severity: 'error', message: `${e.name}: Zeitverläufe sind nur bei Quellen und Fluidströmen möglich`, ref: e.id });
+          issues.push({ severity: 'error', message: t('{name}: Zeitverläufe sind nur bei Quellen und Fluidströmen möglich', { name: e.name }), ref: e.id });
       }
       continue;
     }
@@ -205,11 +206,11 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
   }
 
   if (project.nodes.length === 0) {
-    issues.push({ severity: 'error', message: 'Das Projekt enthält noch keine Knoten.' });
+    issues.push({ severity: 'error', message: t('Das Projekt enthält noch keine Knoten.') });
   } else if (!project.elements.some((e) => e.type === 'TSRC')) {
     issues.push({
       severity: 'error',
-      message: 'Mindestens eine Temperaturquelle (z. B. Umgebung) ist nötig, sonst ist die Temperatur nicht bestimmt.',
+      message: t('Mindestens eine Temperaturquelle (z. B. Umgebung) ist nötig, sonst ist die Temperatur nicht bestimmt.'),
     });
   }
 
@@ -217,7 +218,7 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
     if (fixed.has(h.node)) {
       issues.push({
         severity: 'warning',
-        message: `${ELEMENT_INFO.QSRC.label} ${project.elements.find((e) => e.id === h.id)?.name} sitzt an einem Knoten mit fester Temperatur – sie ändert dort nichts.`,
+        message: t('Wärmestromquelle {name} sitzt an einem Knoten mit fester Temperatur – sie ändert dort nichts.', { name: project.elements.find((e) => e.id === h.id)?.name ?? '' }),
         ref: h.id,
       });
     }
@@ -248,13 +249,13 @@ export function buildNetwork(project: Project): { net: Network | null; issues: S
       }
     }
     if (!group.some((id) => fixed.has(id)) && project.elements.some((e) => e.type === 'TSRC')) {
-      const names = group.map((id) => `„${nodeNames.get(id)}“`).join(', ');
+      const names = group.map((id) => t('„{name}“', { name: nodeNames.get(id) ?? '' })).join(', ');
       issues.push({
         severity: 'error',
         message:
           group.length === 1
-            ? `Knoten ${names} hat keine Verbindung zu einer Temperaturquelle.`
-            : `Die Knoten ${names} haben keine Verbindung zu einer Temperaturquelle.`,
+            ? t('Knoten {names} hat keine Verbindung zu einer Temperaturquelle.', { names })
+            : t('Die Knoten {names} haben keine Verbindung zu einer Temperaturquelle.', { names }),
         ref: group[0],
       });
     }

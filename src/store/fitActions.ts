@@ -6,6 +6,7 @@ import { setElementValue } from '../model/edit';
 import type { WorkerRequest, WorkerResponse } from '../solver/worker';
 import { track } from '../analytics';
 import { useProjectStore } from './projectStore';
+import { lang, locale, t } from '../i18n';
 
 let worker: Worker | null = null;
 
@@ -46,24 +47,24 @@ export function startFit(): void {
       track('fitting-fertig', { ok: msg.result.ok, ...(msg.result.ok ? { konvergiert: msg.result.converged } : {}) });
       st.setNotice(
         msg.result.ok
-          ? { kind: 'info', text: `Fitting fertig: RMSE ${fmtK(msg.result.rmseStart)} → ${fmtK(msg.result.rmse)}.` }
+          ? { kind: 'info', text: t('Fitting fertig: RMSE {from} → {to}.', { from: fmtK(msg.result.rmseStart), to: fmtK(msg.result.rmse) }) }
           : { kind: 'error', text: msg.result.message },
       );
     } else if (msg.type === 'error') {
-      st.setFitResult({ ok: false, message: `Rechenfehler: ${msg.message}` });
+      st.setFitResult({ ok: false, message: t('Rechenfehler: {msg}', { msg: msg.message }) });
     }
   };
   w.onerror = (e) => {
     stop();
-    useProjectStore.getState().setFitResult({ ok: false, message: `Rechenfehler: ${e.message || 'unbekannt'}` });
+    useProjectStore.getState().setFitResult({ ok: false, message: t('Rechenfehler: {msg}', { msg: e.message || t('unbekannt') }) });
   };
-  w.postMessage({ type: 'fit', project } satisfies WorkerRequest);
+  w.postMessage({ type: 'fit', project, lang: lang() } satisfies WorkerRequest);
 }
 
 export function cancelFit(): void {
   if (!worker) return;
   stop();
-  useProjectStore.getState().setNotice({ kind: 'info', text: 'Fitting abgebrochen.' });
+  useProjectStore.getState().setNotice({ kind: 'info', text: t('Fitting abgebrochen.') });
 }
 
 /** Angepasste Werte in die Bauteile schreiben (rückgängig machbar). */
@@ -76,7 +77,10 @@ export function applyFit(result: FitResult): void {
   });
   s.setFitResult(null);
   track('fitting-uebernommen', { parameter: items.length });
-  s.setNotice({ kind: 'info', text: `${items.length} angepasste Wert${items.length === 1 ? '' : 'e'} übernommen (Strg+Z macht es rückgängig).` });
+  s.setNotice({ kind: 'info', text:
+      items.length === 1
+        ? t('1 angepasster Wert übernommen (Strg+Z macht es rückgängig).')
+        : t('{n} angepasste Werte übernommen (Strg+Z macht es rückgängig).', { n: items.length }) });
 }
 
 function round6(x: number): number {
@@ -84,5 +88,5 @@ function round6(x: number): number {
 }
 
 function fmtK(x: number): string {
-  return `${x.toLocaleString('de-DE', { maximumSignificantDigits: 3 })} K`;
+  return `${x.toLocaleString(locale(), { maximumSignificantDigits: 3 })} K`;
 }

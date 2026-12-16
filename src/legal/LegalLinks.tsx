@@ -1,11 +1,13 @@
 /**
  * Kleine Links „Impressum“ und „Datenschutz“ unten rechts; öffnen jeweils
- * ein Fenster mit dem Text (keine eigene Seite nötig).
+ * ein Fenster mit dem Text (keine eigene Seite nötig). Die Texte gibt es nur
+ * auf Deutsch (verbindliche Fassung); auf Englisch steht ein Hinweis darüber.
  */
 import { useState, type ReactNode } from 'react';
 import { TextDialog } from '../ui/TextDialog';
 import { analyticsActive, isOptedOut, setOptOut } from '../analytics';
 import { MIT_TEXT, OWNER, PRIVACY_DATE, THIRD_PARTY } from './site';
+import { lang, t } from '../i18n';
 
 type Page = 'impressum' | 'datenschutz';
 
@@ -47,9 +49,9 @@ function Impressum() {
       <h3>Verwendete Open-Source-Software</h3>
       <p>HeatCircuit enthält folgende Bibliotheken unter der MIT-Lizenz:</p>
       <ul>
-        {THIRD_PARTY.map((t) => (
-          <li key={t.name}>
-            {t.name} – {t.copyright}
+        {THIRD_PARTY.map((lib) => (
+          <li key={lib.name}>
+ – {lib.copyright}
           </li>
         ))}
       </ul>
@@ -74,15 +76,15 @@ function StatsSwitch() {
             setOff(!e.target.checked);
           }}
         />
-        Anonyme Nutzungsstatistik in diesem Browser erlauben
+        {t('Anonyme Nutzungsstatistik in diesem Browser erlauben')}
       </label>
       <br />
       <span className="muted small">
         {off
-          ? 'Abgeschaltet – es werden keine Statistikdaten mehr gesendet (gespeichert in diesem Browser).'
+          ? t('Abgeschaltet – es werden keine Statistikdaten mehr gesendet (gespeichert in diesem Browser).')
           : analyticsActive()
-            ? 'Eingeschaltet. Ein Haken weg genügt, um sie abzuschalten.'
-            : 'Die Statistik ist auf dieser Seite derzeit nicht aktiv.'}
+            ? t('Eingeschaltet. Ein Haken weg genügt, um sie abzuschalten.')
+            : t('Die Statistik ist auf dieser Seite derzeit nicht aktiv.')}
       </span>
     </p>
   );
@@ -166,14 +168,19 @@ export function LegalLinks(): ReactNode {
   return (
     <span className="legal-links">
       <button type="button" onClick={() => setPage('impressum')}>
-        Impressum
+        {t('Impressum')}
       </button>
       <button type="button" onClick={() => setPage('datenschutz')}>
-        Datenschutz
+        {t('Datenschutz')}
       </button>
       {page && (
-        <TextDialog title={page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} onClose={() => setPage(null)}>
-          {page === 'impressum' ? <Impressum /> : <Datenschutz />}
+        <TextDialog title={page === 'impressum' ? t('Impressum') : t('Datenschutzerklärung')} onClose={() => setPage(null)}>
+          {lang() === 'en' && (
+            <p className="legal-note">
+              {t('Diese Seite gibt es nur auf Deutsch; die deutsche Fassung ist verbindlich.')}
+            </p>
+          )}
+          <div lang="de">{page === 'impressum' ? <Impressum /> : <Datenschutz />}</div>
         </TextDialog>
       )}
     </span>

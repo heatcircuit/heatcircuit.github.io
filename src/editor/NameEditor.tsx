@@ -1,5 +1,6 @@
 /** Eingabefeld zum Benennen direkt auf der Zeichenfläche. */
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 interface Props {
   initial: string;
@@ -72,7 +73,7 @@ export function NameEditor({ initial, title, left, top, validate, onCommit, onCa
           }}
         />
       </label>
-      {error ? <div className="name-error">{error}</div> : <div className="name-hint">Enter = übernehmen · Esc = abbrechen</div>}
+      {error ? <div className="name-error">{error}</div> : <div className="name-hint">{t('Enter = übernehmen · Esc = abbrechen')}</div>}
     </div>
   );
 }

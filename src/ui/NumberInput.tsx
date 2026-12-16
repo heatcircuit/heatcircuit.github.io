@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { formatForInput, parseNumber } from './format';
+import { t } from '../i18n';
 
 interface Props {
   value: number | null | undefined;
@@ -33,11 +34,11 @@ export function NumberInput({ value, onChange, allowEmpty = true, validate, plac
     const v = parseNumber(text);
     if (v === null) {
       if (!allowEmpty) {
-        setError('Wert erforderlich');
+        setError(t('Wert erforderlich'));
         return false;
       }
     } else if (Number.isNaN(v)) {
-      setError('Keine gültige Zahl');
+      setError(t('Keine gültige Zahl'));
       return false;
     } else {
       const err = validate?.(v);

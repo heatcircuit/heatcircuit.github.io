@@ -17,6 +17,7 @@ import {
   paste,
 } from '../store/editActions';
 import { useProjectStore } from '../store/projectStore';
+import { t, tr } from '../i18n';
 
 const S = { stroke: 'currentColor', strokeWidth: 1.6, fill: 'none' } as const;
 
@@ -100,48 +101,48 @@ export function SelectionBar() {
   };
 
   return (
-    <div className="selection-bar" role="toolbar" aria-label="Bearbeiten">
-      {n > 0 && <span className="sel-count">{n} gewählt</span>}
-      <Btn title="Kopieren (Strg+C)" onClick={copySelection} disabled={n === 0}>
+    <div className="selection-bar" role="toolbar" aria-label={t('Bearbeiten')}>
+      {n > 0 && <span className="sel-count">{t('{n} gewählt', { n })}</span>}
+      <Btn title={t('Kopieren (Strg+C)')} onClick={copySelection} disabled={n === 0}>
         <rect x={6.5} y={6.5} width={10} height={11} rx={1.5} {...S} />
         <path d="M4 13.5 V3.5 a1 1 0 0 1 1 -1 H12" {...S} />
       </Btn>
-      <Btn title="Ausschneiden (Strg+X)" onClick={cutSelection} disabled={n === 0}>
+      <Btn title={t('Ausschneiden (Strg+X)')} onClick={cutSelection} disabled={n === 0}>
         <circle cx={6} cy={15} r={2.5} {...S} />
         <circle cx={14} cy={15} r={2.5} {...S} />
         <path d="M7.5 13 L14 2.5 M12.5 13 L6 2.5" {...S} />
       </Btn>
-      <Btn title="Einfügen (Strg+V)" onClick={paste} disabled={!canPaste}>
+      <Btn title={t('Einfügen (Strg+V)')} onClick={paste} disabled={!canPaste}>
         <rect x={4} y={4} width={12} height={14} rx={1.5} {...S} />
         <rect x={7} y={2} width={6} height={4} rx={1} fill="#fff" stroke="currentColor" strokeWidth={1.4} />
       </Btn>
-      <Btn title="Duplizieren (Strg+D)" onClick={duplicateSelection} disabled={n === 0}>
+      <Btn title={t('Duplizieren (Strg+D)')} onClick={duplicateSelection} disabled={n === 0}>
         <rect x={2.5} y={2.5} width={10} height={10} rx={1.5} {...S} />
         <rect x={7.5} y={7.5} width={10} height={10} rx={1.5} fill="#fff" stroke="currentColor" strokeWidth={1.6} />
       </Btn>
-      <Btn title="Drehen (R)" onClick={rotate} disabled={!canRotate}>
+      <Btn title={t('Drehen (R)')} onClick={rotate} disabled={!canRotate}>
         <path d="M15.5 7 A6 6 0 1 0 16 12" {...S} />
         <path d="M16 2.5 V7.5 H11" {...S} />
       </Btn>
-      <Btn title="Löschen (Entf)" onClick={deleteSelection} disabled={n === 0}>
+      <Btn title={t('Löschen (Entf)')} onClick={deleteSelection} disabled={n === 0}>
         <path d="M3.5 5.5 H16.5 M8 5.5 V3 H12 V5.5 M5.5 5.5 L6.5 17.5 H13.5 L14.5 5.5" {...S} />
       </Btn>
       <span className="sep" />
       {(Object.keys(ALIGN_LABELS) as AlignMode[]).map((m) => (
-        <Btn key={m} title={n < 2 ? `${ALIGN_LABELS[m]} (mind. 2 Objekte)` : ALIGN_LABELS[m]} onClick={() => align(m)} disabled={n < 2}>
+        <Btn key={m} title={n < 2 ? t('{what} (mind. 2 Objekte)', { what: tr(ALIGN_LABELS[m]) }) : tr(ALIGN_LABELS[m])} onClick={() => align(m)} disabled={n < 2}>
           <AlignIcon mode={m} />
         </Btn>
       ))}
       <span className="sep" />
       <Btn
-        title={n < 3 ? 'Horizontal verteilen (mind. 3 Objekte)' : 'Horizontal gleichmäßig verteilen'}
+        title={n < 3 ? t('Horizontal verteilen (mind. 3 Objekte)') : t('Horizontal gleichmäßig verteilen')}
         onClick={() => distribute('horizontal')}
         disabled={n < 3}
       >
         <DistributeIcon vertical={false} />
       </Btn>
       <Btn
-        title={n < 3 ? 'Vertikal verteilen (mind. 3 Objekte)' : 'Vertikal gleichmäßig verteilen'}
+        title={n < 3 ? t('Vertikal verteilen (mind. 3 Objekte)') : t('Vertikal gleichmäßig verteilen')}
         onClick={() => distribute('vertical')}
         disabled={n < 3}
       >

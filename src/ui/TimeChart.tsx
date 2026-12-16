@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
+import { locale, t } from '../i18n';
 
 /** Kategorische Farben in fester Reihenfolge (validiert, siehe Dataviz-Referenz). */
 export const SERIES_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
@@ -38,7 +39,7 @@ export function timeUnitFor(tEnd: number): TimeUnit {
 const fmt = (v: number | null | undefined, digits = 2) =>
   v === null || v === undefined || !Number.isFinite(v)
     ? '–'
-    : v.toLocaleString('de-DE', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+    : v.toLocaleString(locale(), { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
 interface Props {
   times: Float64Array;
@@ -74,7 +75,7 @@ export function TimeChart({ times, curves, yLabel, unit, marker, onPick, height 
       scales: { x: { time: false } },
       axes: [
         {
-          label: `Zeit in ${unit.label}`,
+          label: t('Zeit in {unit}', { unit: unit.label }),
           stroke: '#666666',
           grid: { stroke: '#eeeeee', width: 1 },
           ticks: { stroke: '#dddddd', width: 1 },

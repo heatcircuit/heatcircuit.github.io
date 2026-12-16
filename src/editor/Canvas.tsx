@@ -41,6 +41,7 @@ import { snapPoint, type Guide } from './snap';
 import { NodeSymbol, OneTerminalSymbol, TwoTerminalSymbol, type NodeResult } from './Symbols';
 import { temperatureColor } from '../ui/colors';
 import { formatNumber } from '../ui/format';
+import { t, tr } from '../i18n';
 
 export const GRID_SIZE = GRID;
 const MIN_SCALE = 0.25;
@@ -238,7 +239,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
         if (p.elements.some((el) => sel.includes(el.id) && isTwoTerminal(el))) {
           s.commit((d) => void (n = rotateItems(d, sel)));
         }
-        if (n === 0) s.setNotice({ kind: 'info', text: 'Drehen geht nur bei Widerständen und Fluidströmen.' });
+        if (n === 0) s.setNotice({ kind: 'info', text: t('Drehen geht nur bei Widerständen und Fluidströmen.') });
       } else if (e.key === 'F2' && s.selection.length === 1) {
         e.preventDefault();
         setEditing({ id: s.selection[0], created: false });
@@ -296,7 +297,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
     if (!node) return;
     const p = useProjectStore.getState().project;
     if (tool === 'TSRC' && p.elements.some((e) => e.type === 'TSRC' && e.a === nodeId)) {
-      setNotice({ kind: 'error', text: `Knoten „${node.name}“ hat schon eine Temperaturquelle.` });
+      setNotice({ kind: 'error', text: t('Knoten „{name}“ hat schon eine Temperaturquelle.', { name: node.name }) });
       return;
     }
     let id = '';
@@ -350,7 +351,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
     } else if (isTwoTerminalTool(tool) && connectFrom) {
       setConnectFrom(null);
     } else if (isTwoTerminalTool(tool) || isOneTerminalTool(tool)) {
-      setNotice({ kind: 'info', text: 'Bitte auf einen Knoten klicken.' });
+      setNotice({ kind: 'info', text: t('Bitte auf einen Knoten klicken.') });
     }
   };
 
@@ -554,7 +555,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
         onPointerLeave={onPointerLeave}
         onContextMenu={(e) => e.preventDefault()}
         role="application"
-        aria-label="Zeichenfläche des Ersatzschaltbilds"
+        aria-label={t('Zeichenfläche des Ersatzschaltbilds')}
       >
         <defs>
           <pattern id="grid" width={g} height={g} patternUnits="userSpaceOnUse" x={view.x} y={view.y}>
@@ -602,7 +603,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
         <NameEditor
           key={editing.id}
           initial={editItem.name}
-          title={'type' in editItem ? `Name ${ELEMENT_INFO[editItem.type].label}` : 'Name Knoten'}
+          title={'type' in editItem ? t('Name {what}', { what: tr(ELEMENT_INFO[editItem.type].label) }) : t('Name Knoten')}
           left={editPos.x * view.scale + view.x}
           top={editPos.y * view.scale + view.y}
           validate={(name) => checkRename(useProjectStore.getState().project, editing.id, name)}
@@ -616,19 +617,21 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
 
       {project.nodes.length === 0 && tool !== 'node' && (
         <div className="canvas-empty">
-          <p>Das Projekt ist noch leer.</p>
-          <p className="muted">Links das Werkzeug „Knoten“ wählen und auf die Fläche klicken – oder oben unter „Beispiele“ ein fertiges Projekt laden.</p>
+          <p>{t('Das Projekt ist noch leer.')}</p>
+          <p className="muted">
+            {t('Links das Werkzeug „Knoten“ wählen und auf die Fläche klicken – oder oben unter „Beispiele“ ein fertiges Projekt laden.')}
+          </p>
         </div>
       )}
       <SelectionBar />
       <div className="canvas-controls">
-        <button type="button" onClick={() => zoomBy(1.2)} title="Vergrößern">
+        <button type="button" onClick={() => zoomBy(1.2)} title={t('Vergrößern')}>
           +
         </button>
-        <button type="button" onClick={() => zoomBy(1 / 1.2)} title="Verkleinern">
+        <button type="button" onClick={() => zoomBy(1 / 1.2)} title={t('Verkleinern')}>
           −
         </button>
-        <button type="button" onClick={fitToView} title="Alles anzeigen">
+        <button type="button" onClick={fitToView} title={t('Alles anzeigen')}>
           ⤢
         </button>
       </div>

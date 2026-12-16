@@ -20,6 +20,7 @@ import { boundsOf, checkBounds, fitParameters, isPositiveQuantity } from '../mod
 import type { Project } from '../model/types';
 import { luDecompose, luSolve, Matrix, SingularMatrixError } from '../solver/linalg';
 import { checkTimeSettings, solveTransient } from '../solver/transient';
+import { fmtFixed, t } from '../i18n';
 
 export interface FitParameter {
   id: string;
@@ -121,9 +122,9 @@ function slope(p: FitParameter, z: number): number {
  */
 export function buildProblem(project: Project): FitProblem | FitFailure {
   const cfg = project.fitting;
-  if (!cfg.data) return { ok: false, message: 'Zuerst Messdaten laden.' };
+  if (!cfg.data) return { ok: false, message: t('Zuerst Messdaten laden.') };
   const elements = fitParameters(project);
-  if (elements.length === 0) return { ok: false, message: 'Mindestens einen Parameter zum Anpassen auswählen.' };
+  if (elements.length === 0) return { ok: false, message: t('Mindestens einen Parameter zum Anpassen auswählen.') };
   for (const e of elements) {
     const err = checkBounds(e);
     if (err) return { ok: false, message: `${e.name}: ${err}` };
@@ -149,16 +150,16 @@ export function buildProblem(project: Project): FitProblem | FitFailure {
     if (t.length > 0) targets.push({ node: node.id, label: `${col.name} → ${node.name}`, t, v });
   }
   if (targets.length === 0) {
-    return { ok: false, message: 'Mindestens eine Messspalte einem Knoten zuordnen (und Auswertezeitraum prüfen).' };
+    return { ok: false, message: t('Mindestens eine Messspalte einem Knoten zuordnen (und Auswertezeitraum prüfen).') };
   }
   const m = targets.reduce((s, x) => s + x.t.length, 0);
   if (m <= elements.length) {
-    return { ok: false, message: `Zu wenige Messwerte (${m}) für ${elements.length} Parameter.` };
+    return { ok: false, message: t('Zu wenige Messwerte ({m}) für {n} Parameter.', { m, n: elements.length }) };
   }
   const tEnd = Math.max(...targets.map((x) => x.t[x.t.length - 1]));
   const sim = { ...project.simulation, mode: 'transient' as const, tEnd: Math.max(tEnd, project.simulation.dt) };
   const timeError = checkTimeSettings(sim.tEnd, sim.dt);
-  if (timeError) return { ok: false, message: `Simulation über den Messzeitraum: ${timeError}` };
+  if (timeError) return { ok: false, message: t('Simulation über den Messzeitraum: {error}', { error: timeError }) };
 
   const params = elements.map((e): FitParameter => {
     const b = boundsOf(e);
@@ -198,7 +199,7 @@ export function simulate(problem: FitProblem, values: number[]): number[][] {
   };
   const r = solveTransient(project);
   if (!r.ok) {
-    const msg = r.issues.find((i) => i.severity === 'error')?.message ?? 'Simulation fehlgeschlagen';
+    const msg = r.issues.find((i) => i.severity === 'error')?.message ?? t('Simulation fehlgeschlagen');
     throw new FitError(msg);
   }
   return problem.targets.map((tg) => interpolateAt(r.times, r.temperatures.get(tg.node)!, tg.t));
@@ -341,24 +342,28 @@ export function runFit(problem: FitProblem, options: FitOptions = {}): FitResult
           const c = correlation[i][j];
           if (Math.abs(c) > 0.95 && !atBound[i] && !atBound[j]) {
             warnings.push(
-              `${params[i].name} und ${params[j].name} sind stark korreliert (r = ${c.toFixed(2).replace('.', ',')}) – aus diesen Messdaten kaum getrennt bestimmbar.`,
+              t('{a} und {b} sind stark korreliert (r = {r}) – aus diesen Messdaten kaum getrennt bestimmbar.', { a: params[i].name, b: params[j].name, r: fmtFixed(c, 2) }),
             );
           }
         }
       }
     } catch (err) {
       if (!(err instanceof SingularMatrixError)) throw err;
-      warnings.push('Die Parameter sind aus diesen Messdaten nicht eindeutig bestimmbar (Matrix singulär) – weniger Parameter wählen oder weitere Messgrößen zuordnen.');
+      warnings.push(t('Die Parameter sind aus diesen Messdaten nicht eindeutig bestimmbar (Matrix singulär) – weniger Parameter wählen oder weitere Messgrößen zuordnen.'));
     }
     params.forEach((p, i) => {
       const influence = Math.sqrt(A[i][i] / m);
       if (atBound[i]) {
-        warnings.push(`${p.name} liegt an der ${sigmoid(z[i]) > 0.5 ? 'Obergrenze' : 'Untergrenze'} – Grenzen prüfen oder Modell überdenken.`);
+        warnings.push(
+          sigmoid(z[i]) > 0.5
+            ? t('{name} liegt an der Obergrenze – Grenzen prüfen oder Modell überdenken.', { name: p.name })
+            : t('{name} liegt an der Untergrenze – Grenzen prüfen oder Modell überdenken.', { name: p.name }),
+        );
       } else if (influence < 1e-9) {
-        warnings.push(`${p.name} hat praktisch keinen Einfluss auf die Messgrößen.`);
+        warnings.push(t('{name} hat praktisch keinen Einfluss auf die Messgrößen.', { name: p.name }));
       }
     });
-    if (!converged) warnings.push(`Nach ${maxIter} Iterationen noch nicht konvergiert – Ergebnis übernehmen und erneut starten, um weiterzurechnen.`);
+    if (!converged) warnings.push(t('Nach {n} Iterationen noch nicht konvergiert – Ergebnis übernehmen und erneut starten, um weiterzurechnen.', { n: maxIter }));
 
     const rmseByTarget = problem.targets.map((tg, j) =>
       Math.sqrt(tg.v.reduce((s, v, i) => s + (cur.sim[j][i] - v) ** 2, 0) / tg.v.length),
@@ -382,7 +387,7 @@ export function runFit(problem: FitProblem, options: FitOptions = {}): FitResult
       targets: problem.targets,
     };
   } catch (err) {
-    if (err instanceof FitError) return { ok: false, message: `Simulation fehlgeschlagen: ${err.message}` };
+    if (err instanceof FitError) return { ok: false, message: t('Simulation fehlgeschlagen: {msg}', { msg: err.message }) };
     throw err;
   }
 }

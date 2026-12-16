@@ -11,6 +11,7 @@ import type { Issue } from '../model/validate';
 import { useProjectStore } from '../store/projectStore';
 import { NumberInput } from '../ui/NumberInput';
 import { formatNumber } from '../ui/format';
+import { t, tk, tr } from '../i18n';
 
 interface Row {
   id: string;
@@ -29,10 +30,10 @@ interface Row {
 }
 
 const GROUPS: { title: string; types: ElementType[] }[] = [
-  { title: 'Widerstände', types: ['COND', 'CONV', 'RAD'] },
-  { title: 'Fluidströme', types: ['FLOW'] },
-  { title: 'Wärmekapazitäten', types: ['CAP'] },
-  { title: 'Quellen', types: ['TSRC', 'QSRC'] },
+  { title: tk('Widerstände'), types: ['COND', 'CONV', 'RAD'] },
+  { title: tk('Fluidströme'), types: ['FLOW'] },
+  { title: tk('Wärmekapazitäten'), types: ['CAP'] },
+  { title: tk('Quellen'), types: ['TSRC', 'QSRC'] },
 ];
 
 function elementRow(e: CircuitElement, nodeName: (id: string) => string): Row {
@@ -41,11 +42,11 @@ function elementRow(e: CircuitElement, nodeName: (id: string) => string): Row {
     : nodeName(e.a);
   const radNonlinear = isTwoTerminal(e) && e.type === 'RAD' && e.rad?.mode === 'nonlinear';
   const special = e.series
-    ? 'Zeitreihe'
+    ? t('Zeitreihe')
     : e.profile
-      ? PROFILE_LABELS[e.profile.kind]
+      ? tr(PROFILE_LABELS[e.profile.kind])
       : radNonlinear
-        ? 'nichtlinear (ε, A)'
+        ? t('nichtlinear (ε, A)')
         : undefined;
   return {
     id: e.id,
@@ -67,7 +68,7 @@ function buildGroups(project: Project) {
   const nodeName = (id: string) => names.get(id) ?? '?';
   const groups: { title: string; rows: Row[] }[] = [
     {
-      title: 'Temperaturknoten (Anfangstemperatur)',
+      title: t('Temperaturknoten (Anfangstemperatur)'),
       rows: project.nodes.map((n) => ({
         id: n.id,
         type: 'NODE' as const,
@@ -84,7 +85,7 @@ function buildGroups(project: Project) {
   ];
   for (const g of GROUPS) {
     groups.push({
-      title: g.title,
+      title: tr(g.title),
       rows: project.elements.filter((e) => g.types.includes(e.type)).map((e) => elementRow(e, nodeName)),
     });
   }
@@ -110,10 +111,10 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
   };
 
   return (
-    <section className="component-table" aria-label="Bauteiltabelle">
-      <h2>Bauteile {total > 0 && <span className="count">{total}</span>}</h2>
+    <section className="component-table" aria-label={t('Bauteiltabelle')}>
+      <h2>{t('Bauteile')} {total > 0 && <span className="count">{total}</span>}</h2>
       {total === 0 ? (
-        <p className="muted pad">Noch keine Bauteile. Die Tabelle füllt sich automatisch, sobald Bauteile gezeichnet werden.</p>
+        <p className="muted pad">{t('Noch keine Bauteile. Die Tabelle füllt sich automatisch, sobald Bauteile gezeichnet werden.')}</p>
       ) : (
         <table>
           <colgroup>
@@ -126,12 +127,12 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
           </colgroup>
           <thead>
             <tr>
-              <th>Typ</th>
-              <th>Name</th>
-              <th>Verbindung</th>
-              <th className="num">Wert</th>
-              <th>Einheit</th>
-              <th aria-label="Formelrechner" />
+              <th>{t('Typ')}</th>
+              <th>{t('Name')}</th>
+              <th>{t('Verbindung')}</th>
+              <th className="num">{t('Wert')}</th>
+              <th>{t('Einheit')}</th>
+              <th aria-label={t('Formelrechner')} />
             </tr>
           </thead>
           {groups
@@ -156,7 +157,7 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
                         <span
                           className="badge"
                           style={{ color: TYPE_COLORS[r.type], borderColor: TYPE_COLORS[r.type] }}
-                          title={ELEMENT_INFO[r.type].label}
+                          title={tr(ELEMENT_INFO[r.type].label)}
                         >
                           {ELEMENT_INFO[r.type].short}
                         </span>
@@ -172,11 +173,11 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
                       {r.editable ? (
                         <NumberInput
                           value={r.value}
-                          ariaLabel={`Wert ${r.name}`}
+                          ariaLabel={t('Wert {name}', { name: r.name })}
                           placeholder="—"
                           className={r.missing ? 'missing' : undefined}
                           allowEmpty={r.type !== 'NODE'}
-                          validate={(v) => (!r.allowNegative && v <= 0 ? 'Wert muss größer als 0 sein' : null)}
+                          validate={(v) => (!r.allowNegative && v <= 0 ? t('Wert muss größer als 0 sein') : null)}
                           onChange={(v) => onValue(r, v)}
                         />
                       ) : (
@@ -189,8 +190,8 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
                         <button
                           type="button"
                           className={`fx-button${r.hasFormula ? ' on' : ''}`}
-                          title={r.hasFormula ? 'Wert stammt aus dem Formelrechner – öffnen' : 'Formelrechner öffnen'}
-                          aria-label={`Formelrechner für ${r.name}`}
+                          title={r.hasFormula ? t('Wert stammt aus dem Formelrechner – öffnen') : t('Formelrechner öffnen')}
+                          aria-label={t('Formelrechner für {name}', { name: r.name })}
                           onClick={(e) => {
                             e.stopPropagation();
                             openFormula(r.id);
@@ -215,11 +216,11 @@ export function IssuesList({ issues }: { issues: Issue[] }) {
   if (issues.length === 0) return null;
   const errors = issues.filter((i) => i.severity === 'error').length;
   return (
-    <section className="issues" aria-label="Prüfhinweise">
+    <section className="issues" aria-label={t('Prüfhinweise')}>
       <h2>
-        Prüfung{' '}
+        {t('Prüfung')}{' '}
         <span className={`count ${errors > 0 ? 'error' : 'warning'}`}>
-          {errors > 0 ? `${errors} Fehler` : `${issues.length} Hinweise`}
+          {errors > 0 ? t('{n} Fehler', { n: errors }) : t('{n} Hinweise', { n: issues.length })}
         </span>
       </h2>
       <ul>

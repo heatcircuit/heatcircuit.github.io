@@ -7,6 +7,7 @@ import { setElementSeries, setElementValue, setProfile } from '../model/edit';
 import { checkProfile, parseTwoColumns, PROFILE_LABELS, valueFunction } from '../model/timeFunctions';
 import { ELEMENT_INFO, type CircuitElement, type Profile } from '../model/types';
 import { formatDuration } from '../solver/exportCsv';
+import { locale, t, tk, tr } from '../i18n';
 import { useProjectStore } from '../store/projectStore';
 import { NumberInput } from '../ui/NumberInput';
 import { SERIES_COLORS, TimeChart, timeUnitFor } from '../ui/TimeChart';
@@ -34,21 +35,21 @@ function defaultProfile(kind: Profile['kind'], el: CircuitElement): Profile {
 /** Felder je Funktionsart: [Schlüssel, Beschriftung, ist Zeit?] */
 const PROFILE_FIELDS: Record<Profile['kind'], [string, string, boolean][]> = {
   step: [
-    ['before', 'Wert vorher', false],
-    ['after', 'Wert nachher', false],
-    ['t', 'Sprung bei', true],
+    ['before', tk('Wert vorher'), false],
+    ['after', tk('Wert nachher'), false],
+    ['t', tk('Sprung bei'), true],
   ],
   ramp: [
-    ['from', 'Startwert', false],
-    ['to', 'Endwert', false],
-    ['t0', 'Beginn', true],
-    ['t1', 'Ende', true],
+    ['from', tk('Startwert'), false],
+    ['to', tk('Endwert'), false],
+    ['t0', tk('Beginn'), true],
+    ['t1', tk('Ende'), true],
   ],
   sine: [
-    ['mean', 'Mittelwert', false],
-    ['amplitude', 'Amplitude', false],
-    ['period', 'Periodendauer', true],
-    ['phase', 'Nulldurchgang bei', true],
+    ['mean', tk('Mittelwert'), false],
+    ['amplitude', tk('Amplitude'), false],
+    ['period', tk('Periodendauer'), true],
+    ['phase', tk('Nulldurchgang bei'), true],
   ],
 };
 
@@ -94,15 +95,15 @@ function ProfileEditor({ el, profile }: { el: CircuitElement; profile: Profile }
   return (
     <>
       <label className="prop">
-        <span>Verlauf</span>
+        <span>{t('Verlauf')}</span>
         <select
           value={profile.kind}
           onChange={(e) => set(defaultProfile(e.target.value as Profile['kind'], el))}
-          aria-label="Art des Verlaufs"
+          aria-label={t('Art des Verlaufs')}
         >
           {(Object.keys(PROFILE_LABELS) as Profile['kind'][]).map((k) => (
             <option key={k} value={k}>
-              {PROFILE_LABELS[k]}
+              {tr(PROFILE_LABELS[k])}
             </option>
           ))}
         </select>
@@ -111,12 +112,12 @@ function ProfileEditor({ el, profile }: { el: CircuitElement; profile: Profile }
         const value = (profile as unknown as Record<string, number>)[key];
         return (
           <label className="prop" key={key}>
-            <span>{label}</span>
+            <span>{tr(label)}</span>
             <span className="prop-value">
               <NumberInput
                 value={value}
                 allowEmpty={false}
-                ariaLabel={`${label} ${el.name}`}
+                ariaLabel={`${tr(label)} ${el.name}`}
                 onChange={(v) => v !== null && set({ ...profile, [key]: v } as Profile)}
               />
               <span className="unit">{isTime ? 's' : info.unit}</span>
@@ -145,14 +146,16 @@ function SeriesEditor({ el }: { el: CircuitElement }) {
       return;
     }
     if (el.type === 'FLOW' && r.v.some((v) => !(v > 0))) {
-      setMessage({ error: true, text: 'Fluidstrom muss immer größer als 0 sein' });
+      setMessage({ error: true, text: t('Fluidstrom muss immer größer als 0 sein') });
       return;
     }
     commit((d) => setElementSeries(d, el.id, r, info.unit));
     setText('');
     setMessage({
       error: false,
-      text: `${r.t.length} Punkte übernommen${r.skipped ? `, ${r.skipped} ${r.skipped === 1 ? 'Zeile' : 'Zeilen'} übersprungen (z. B. Kopfzeile)` : ''}.`,
+      text: r.skipped
+        ? t('{n} Punkte übernommen, {k} Zeile(n) übersprungen (z. B. Kopfzeile).', { n: r.t.length, k: r.skipped })
+        : t('{n} Punkte übernommen.', { n: r.t.length }),
     });
   };
 
@@ -160,10 +163,10 @@ function SeriesEditor({ el }: { el: CircuitElement }) {
     <>
       {series && (
         <div className="prop">
-          <span>Zeitreihe</span>
+          <span>{t('Zeitreihe')}</span>
           <span className="prop-value small">
-            {series.t.length} Punkte · {formatDuration(series.t[0])} … {formatDuration(series.t[series.t.length - 1])} ·{' '}
-            {Math.min(...series.v).toLocaleString('de-DE')} … {Math.max(...series.v).toLocaleString('de-DE')} {info.unit}
+            {t('{n} Punkte', { n: series.t.length })} · {formatDuration(series.t[0])} … {formatDuration(series.t[series.t.length - 1])} ·{' '}
+            {Math.min(...series.v).toLocaleString(locale())} … {Math.max(...series.v).toLocaleString(locale())} {info.unit}
           </span>
         </div>
       )}
@@ -171,8 +174,8 @@ function SeriesEditor({ el }: { el: CircuitElement }) {
         className="series-input"
         rows={4}
         value={text}
-        placeholder={`Zwei Spalten einfügen (z. B. aus Excel):\nZeit in s ; Wert in ${info.unit}\n0 ; 20\n3600 ; 25`}
-        aria-label="Zeitreihe einfügen"
+        placeholder={t('Zwei Spalten einfügen (z. B. aus Excel):\nZeit in s ; Wert in {unit}\n0 ; 20\n3600 ; 25', { unit: info.unit })}
+        aria-label={t('Zeitreihe einfügen')}
         onChange={(e) => {
           setText(e.target.value);
           setMessage(null);
@@ -180,10 +183,10 @@ function SeriesEditor({ el }: { el: CircuitElement }) {
       />
       <div className="series-actions">
         <button type="button" className="small" disabled={text.trim() === ''} onClick={() => apply(text)}>
-          Übernehmen
+          {t('Übernehmen')}
         </button>
         <button type="button" className="small" onClick={() => fileRef.current?.click()}>
-          Aus Datei (CSV/TXT)…
+          {t('Aus Datei (CSV/TXT)…')}
         </button>
         <input
           ref={fileRef}
@@ -198,7 +201,9 @@ function SeriesEditor({ el }: { el: CircuitElement }) {
         />
       </div>
       {message && <p className={message.error ? 'prop-error' : 'prop-note'}>{message.text}</p>}
-      <p className="prop-note">Zwischen den Punkten wird linear interpoliert; vor dem ersten und nach dem letzten Punkt bleibt der Wert konstant.</p>
+      <p className="prop-note">
+        {t('Zwischen den Punkten wird linear interpoliert; vor dem ersten und nach dem letzten Punkt bleibt der Wert konstant.')}
+      </p>
     </>
   );
 }
@@ -230,17 +235,17 @@ export function TimeValueField({ el, valueField }: { el: CircuitElement; valueFi
   return (
     <>
       <div className="prop">
-        <span>Zeitverhalten</span>
-        <div className="segmented" role="radiogroup" aria-label="Zeitverhalten">
+        <span>{t('Zeitverhalten')}</span>
+        <div className="segmented" role="radiogroup" aria-label={t('Zeitverhalten')}>
           {(
             [
-              ['const', 'Konstant'],
-              ['profile', 'Funktion'],
-              ['series', 'Zeitreihe'],
+              ['const', tk('Konstant')],
+              ['profile', tk('Funktion')],
+              ['series', tk('Zeitreihe')],
             ] as const
           ).map(([m, label]) => (
             <button key={m} type="button" role="radio" aria-checked={shown === m} className={shown === m ? 'on' : ''} onClick={() => choose(m)}>
-              {label}
+              {tr(label)}
             </button>
           ))}
         </div>

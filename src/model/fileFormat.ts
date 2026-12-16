@@ -7,6 +7,7 @@
  */
 import { defaultSimulation } from './factory';
 import { parseFitting } from './fitting';
+import { t, tk } from '../i18n';
 import {
   ELEMENT_TYPES,
   FILE_FORMAT,
@@ -46,20 +47,20 @@ export function fileNameFor(project: Project): string {
 class FormatError extends Error {}
 
 function fail(path: string, expected: string): never {
-  throw new FormatError(`${path}: ${expected} erwartet`);
+  throw new FormatError(t('{path}: {expected} erwartet', { path, expected: t(expected) }));
 }
 
 function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 function obj(v: unknown, path: string): Record<string, unknown> {
-  return isObj(v) ? v : fail(path, 'Objekt');
+  return isObj(v) ? v : fail(path, tk('Objekt'));
 }
 function str(v: unknown, path: string): string {
-  return typeof v === 'string' ? v : fail(path, 'Text');
+  return typeof v === 'string' ? v : fail(path, tk('Text'));
 }
 function num(v: unknown, path: string): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fail(path, 'Zahl');
+  return typeof v === 'number' && Number.isFinite(v) ? v : fail(path, tk('Zahl'));
 }
 function optNum(v: unknown, path: string): number | undefined {
   return v === undefined ? undefined : num(v, path);
@@ -68,7 +69,7 @@ function numOrNull(v: unknown, path: string): number | null {
   return v === null || v === undefined ? null : num(v, path);
 }
 function arr(v: unknown, path: string): unknown[] {
-  return Array.isArray(v) ? v : fail(path, 'Liste');
+  return Array.isArray(v) ? v : fail(path, tk('Liste'));
 }
 
 function parseNode(v: unknown, path: string): ThermalNode {
@@ -85,7 +86,7 @@ function parseNode(v: unknown, path: string): ThermalNode {
 function parseRad(v: unknown, path: string): RadiationParams | null {
   if (v === null || v === undefined) return null;
   const o = obj(v, path);
-  const mode = o.mode === 'nonlinear' ? 'nonlinear' : o.mode === 'linear' ? 'linear' : fail(`${path}.mode`, '"linear" oder "nonlinear"');
+  const mode = o.mode === 'nonlinear' ? 'nonlinear' : o.mode === 'linear' ? 'linear' : fail(`${path}.mode`, tk('"linear" oder "nonlinear"'));
   return {
     mode,
     epsilon1: optNum(o.epsilon1, `${path}.epsilon1`),
@@ -134,7 +135,7 @@ function parseProfile(v: unknown, path: string): Profile | null {
         phase: o.phase === undefined ? 0 : num(o.phase, `${path}.phase`),
       };
     default:
-      return fail(`${path}.kind`, '"step", "ramp" oder "sine"');
+      return fail(`${path}.kind`, tk('"step", "ramp" oder "sine"'));
   }
 }
 
@@ -152,7 +153,7 @@ function parseElement(v: unknown, path: string): CircuitElement {
   const o = obj(v, path);
   const type = str(o.type, `${path}.type`);
   if (!(ELEMENT_TYPES as readonly string[]).includes(type)) {
-    fail(`${path}.type`, `einer von ${ELEMENT_TYPES.join(', ')}`);
+    fail(`${path}.type`, t('einer von {list}', { list: ELEMENT_TYPES.join(', ') }));
   }
   const base = {
     id: str(o.id, `${path}.id`),
@@ -170,7 +171,7 @@ function parseElement(v: unknown, path: string): CircuitElement {
     return { ...base, type: type as OneTerminalType };
   }
   const rotation = o.rotation === undefined ? 0 : num(o.rotation, `${path}.rotation`);
-  if (rotation !== 0 && rotation !== 90) fail(`${path}.rotation`, '0 oder 90');
+  if (rotation !== 0 && rotation !== 90) fail(`${path}.rotation`, tk('0 oder 90'));
   return {
     ...base,
     type: type as Exclude<ElementType, OneTerminalType>,
@@ -184,7 +185,7 @@ function parseSeries(v: unknown, path: string): TimeSeries {
   const o = obj(v, path);
   const t = arr(o.t, `${path}.t`).map((x, i) => num(x, `${path}.t[${i}]`));
   const values = arr(o.v, `${path}.v`).map((x, i) => num(x, `${path}.v[${i}]`));
-  if (t.length !== values.length) fail(path, 'gleich viele Zeitpunkte und Werte');
+  if (t.length !== values.length) fail(path, tk('gleich viele Zeitpunkte und Werte'));
   const s: TimeSeries = { id: str(o.id, `${path}.id`), name: str(o.name, `${path}.name`), unit: str(o.unit ?? '', `${path}.unit`), t, v: values };
   if (o.owner !== undefined) s.owner = str(o.owner, `${path}.owner`);
   return s;
@@ -219,18 +220,18 @@ export function parseProject(text: string): ParseResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'Die Datei ist kein gültiges JSON.' };
+    return { ok: false, error: t('Die Datei ist kein gültiges JSON.') };
   }
   try {
-    const root = obj(raw, 'Datei');
+    const root = obj(raw, t('Datei'));
     if (root.format !== FILE_FORMAT) {
-      return { ok: false, error: 'Die Datei ist keine HeatCircuit-Projektdatei.' };
+      return { ok: false, error: t('Die Datei ist keine HeatCircuit-Projektdatei.') };
     }
     const version = num(root.version, 'version');
     if (version > FILE_VERSION) {
       return {
         ok: false,
-        error: `Die Datei stammt aus einer neueren HeatCircuit-Version (Format ${version}). Bitte die App aktualisieren.`,
+        error: t('Die Datei stammt aus einer neueren HeatCircuit-Version (Format {version}). Bitte die App aktualisieren.', { version }),
       };
     }
     const data = migrate(root, version);
@@ -240,7 +241,7 @@ export function parseProject(text: string): ParseResult {
       format: FILE_FORMAT,
       version: FILE_VERSION,
       meta: {
-        title: meta.title === undefined ? 'Unbenannt' : str(meta.title, 'meta.title'),
+        title: meta.title === undefined ? t('Unbenannt') : str(meta.title, 'meta.title'),
         description: meta.description === undefined ? '' : str(meta.description, 'meta.description'),
         created: meta.created === undefined ? now : str(meta.created, 'meta.created'),
         modified: meta.modified === undefined ? now : str(meta.modified, 'meta.modified'),
@@ -253,12 +254,12 @@ export function parseProject(text: string): ParseResult {
     };
     const ids = new Set<string>();
     for (const item of [...project.nodes, ...project.elements, ...project.series]) {
-      if (ids.has(item.id)) return { ok: false, error: `Interne id „${item.id}“ ist doppelt vergeben.` };
+      if (ids.has(item.id)) return { ok: false, error: t('Interne id „{id}“ ist doppelt vergeben.', { id: item.id }) };
       ids.add(item.id);
     }
     return version < FILE_VERSION ? { ok: true, project, migratedFrom: version } : { ok: true, project };
   } catch (err) {
-    if (err instanceof FormatError) return { ok: false, error: `Ungültige Projektdatei – ${err.message}.` };
+    if (err instanceof FormatError) return { ok: false, error: t('Ungültige Projektdatei – {msg}.', { msg: err.message }) };
     throw err;
   }
 }

@@ -5,6 +5,7 @@
  * Stützstellen wird linear interpoliert.
  */
 
+import { tk } from '../i18n';
 export interface FluidProps {
   /** Dichte in kg/m³ */
   rho: number;
@@ -57,13 +58,13 @@ const WATER: number[][] = [
 ];
 
 export const FLUIDS: FluidInfo[] = [
-  { id: 'air', label: 'Luft', range: [-23, 327] },
-  { id: 'water', label: 'Wasser', range: [0, 97] },
+  { id: 'air', label: tk('Luft'), range: [-23, 327] },
+  { id: 'water', label: tk('Wasser'), range: [0, 97] },
   {
     id: 'glycol40',
-    label: 'Wasser-Propylenglykol 40 %',
+    label: tk('Wasser-Propylenglykol 40 %'),
     range: [0, 80],
-    note: 'Richtwerte ohne Temperaturabhängigkeit; für genaue Rechnungen Herstellerdaten verwenden.',
+    note: tk('Richtwerte ohne Temperaturabhängigkeit; für genaue Rechnungen Herstellerdaten verwenden.'),
   },
 ];
 
