@@ -327,7 +327,7 @@ Prinzip: **Rechenkern (`model`, `physics`, `solver`, `fitting`) ist völlig unab
 | **5 – Formelrechner** ✅ | Dialog mit Formeln, Materialbibliothek, Konvektionskorrelationen, Strahlung inkl. Nichtlinearität | Komfortable Parametrierung (erledigt 15.12.2026) |
 | **6 – Einrasthilfe Komfort** ✅ | Befehle Ausrichten/Verteilen, Kopieren/Einfügen (Hilfslinien und Drehen bereits in Phase 2) | Komfortabler Editor (erledigt 15.12.2026) |
 | **7 – Fitting** ✅ | CSV-Import, Zuordnung, Levenberg-Marquardt, Live-Fortschritt, Ergebnisübernahme | Parameteridentifikation (erledigt 16.12.2026) |
-| **8 – Veröffentlichung** | Beispielprojekte (Solarkollektor, Wand, Kühlkörper), Kurzanleitung, Hosting, Feinschliff | Öffentlich erreichbare Version 1.0 |
+| **8 – Veröffentlichung** (Teil 1 ✅) | Hosting, Statistik, Impressum/Datenschutz (erledigt 16.12.2026); offen: weitere Beispielprojekte (Wand, Kühlkörper), Kurzanleitung, Feinschliff | Öffentlich erreichbare Version 1.0 |
 
 Nach jeder Phase gibt es einen lauffähigen Stand zum Ausprobieren und Feedback.
 
@@ -347,7 +347,7 @@ Nach jeder Phase gibt es einen lauffähigen Stand zum Ausprobieren und Feedback.
 | F4 | Strahlung | Pro RAD-Bauteil **wählbar**: linear (fester R) oder nichtlinear (ε, A, F; T⁴). |
 | F5 | Fluidstrom | **Eigenes Bauteil FLOW** (gerichtet, ṁ·cₚ). |
 | F7 | Parallele Bauteile | **Erlaubt**, Symbole werden automatisch versetzt. |
-| F13/F14 | Betrieb, Hosting, Lizenz | Empfehlung angenommen zur Prüfung (siehe 12.3): statische Seite ohne Anmeldung, GitHub Pages, Open Source (MIT). |
+| F13/F14 | Betrieb, Hosting, Lizenz | Statische Seite ohne Anmeldung auf GitHub Pages (öffentliches Repository). **Geändert 16.12.2026:** keine MIT-Lizenz mehr, sondern „Alle Rechte vorbehalten“, weil eine spätere Kommerzialisierung möglich bleiben soll. Bei kommerziellem Betrieb Umzug (z. B. Cloudflare Pages), da GitHub Pages kommerzielle Angebote ausschließt. |
 | F11 | Testdaten | Keine eigenen Messdaten vorhanden → öffentlicher Datensatz + synthetische Daten (siehe 12.4). |
 
 ### 12.2 Noch offen (mit Vorschlag – gilt als angenommen, wenn kein Widerspruch)

@@ -66,6 +66,14 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Levenberg-Marquardt im Hintergrund mit Fortschritt und Abbrechen; Ergebnis mit Unsicherheit (± σ), RMSE je Messgröße, Warnungen bei Grenzen und stark korrelierten Parametern, Diagramm Messung / Start / angepasst
 - „Werte übernehmen“ schreibt die Werte in die Bauteile (Strg+Z macht es rückgängig); Messdaten und Zuordnung werden mit dem Projekt gespeichert
 
+**Phase 8 – Veröffentlichung, Teil 1** (fertig)
+
+- Automatisches Veröffentlichen auf GitHub Pages bei jedem Push auf `main` (`.github/workflows/deploy.yml`, vorher laufen die Tests)
+- Anonyme, cookielose Nutzungsstatistik mit Umami: Seitenaufrufe und genutzte Funktionen (Simulation, Fitting, Formelrechner, Speichern …), nie Projektinhalte; nur aktiv, wenn die GitHub-Variable `UMAMI_WEBSITE_ID` gesetzt ist; abschaltbar in der Datenschutzerklärung, „Do Not Track“ wird beachtet
+- Impressum und Datenschutzerklärung als kleine Links unten rechts
+
+Einrichten (einmalig): Repository öffentlich stellen → Settings → Pages → Source „GitHub Actions“ → optional Settings → Secrets and variables → Actions → Variables: `UMAMI_WEBSITE_ID`. Die Seite liegt dann unter `https://allgaierdominik.github.io/heatcircuit/`.
+
 ### Bedienung
 
 | Aktion | Wie |
@@ -103,4 +111,4 @@ tests/      Unit-Tests (Vitest)
 
 ## Lizenz
 
-MIT – siehe [LICENSE](LICENSE).
+© 2026 Dominik Allgaier. Alle Rechte vorbehalten. Der Quellcode ist einsehbar, darf aber ohne Zustimmung nicht weiterverwendet oder weitergegeben werden. Mitgelieferte Bibliotheken (React, Zustand, uPlot) stehen unter der MIT-Lizenz, siehe Impressum in der App.

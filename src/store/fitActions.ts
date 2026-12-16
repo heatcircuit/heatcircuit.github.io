@@ -4,6 +4,7 @@
 import { buildProblem, fitProject, type FitResult } from '../fitting/fit';
 import { setElementValue } from '../model/edit';
 import type { WorkerRequest, WorkerResponse } from '../solver/worker';
+import { track } from '../analytics';
 import { useProjectStore } from './projectStore';
 
 let worker: Worker | null = null;
@@ -24,6 +25,7 @@ export function startFit(): void {
   }
   s.setFitResult(null);
   const project = s.project;
+  track('fitting-start', { parameter: check.params.length, messgroessen: check.targets.length });
   if (typeof Worker === 'undefined') {
     s.setFitResult(fitProject(project));
     return;
@@ -41,6 +43,7 @@ export function startFit(): void {
     stop();
     if (msg.type === 'fitDone') {
       st.setFitResult(msg.result);
+      track('fitting-fertig', { ok: msg.result.ok, ...(msg.result.ok ? { konvergiert: msg.result.converged } : {}) });
       st.setNotice(
         msg.result.ok
           ? { kind: 'info', text: `Fitting fertig: RMSE ${fmtK(msg.result.rmseStart)} → ${fmtK(msg.result.rmse)}.` }
@@ -72,6 +75,7 @@ export function applyFit(result: FitResult): void {
     for (const { id, value } of items) setElementValue(d, id, value);
   });
   s.setFitResult(null);
+  track('fitting-uebernommen', { parameter: items.length });
   s.setNotice({ kind: 'info', text: `${items.length} angepasste Wert${items.length === 1 ? '' : 'e'} übernommen (Strg+Z macht es rückgängig).` });
 }
 

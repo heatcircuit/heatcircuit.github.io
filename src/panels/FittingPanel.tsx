@@ -2,6 +2,7 @@
  * Reiter „Fitting“: Messdaten laden, Spalten zuordnen, Parameter wählen,
  * Anpassung starten, Ergebnis prüfen und übernehmen.
  */
+import { track } from '../analytics';
 import { useMemo, useRef, useState } from 'react';
 import { TYPE_COLORS } from '../editor/Symbols';
 import type { FitFailure, FitResult } from '../fitting/fit';
@@ -58,6 +59,7 @@ function DataSection({ cfg }: { cfg: FittingConfig }) {
     }
     setError(r.skipped ? `${r.skipped} Zeile${r.skipped === 1 ? '' : 'n'} ohne lesbare Zeit übersprungen.` : null);
     setLast({ text, name });
+    track('messdaten', { zeilen: r.data.t.length > 5000 ? '>5000' : r.data.t.length > 500 ? '501-5000' : '<=500', beispiel: name === 'beispiel-messdaten.csv' });
     setPaste(null);
     commitFitting((f, d) => {
       f.data = r.data;
