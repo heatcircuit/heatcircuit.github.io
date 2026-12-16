@@ -1,4 +1,4 @@
-# HeatCircuit
+| Zoom | Mausrad, Touchpad auseinanderziehen, Knöpfe unten rechts, ⤢ = alles anzeigen || Ansicht verschieben | Werkzeug „Ansicht“ (H), rechte oder mittlere Maustaste ziehen, Leertaste + Ziehen, Pfeiltasten, Touchpad mit zwei Fingern, Umschalt + Mausrad (waagerecht) |# HeatCircuit
 
 Webanwendung zum grafischen Modellieren und Simulieren thermischer Widerstandsnetzwerke (RC-Ersatzschaltbilder): Knoten und Bauteile zeichnen, Werte eingeben, stationär oder dynamisch simulieren und Parameter an Messdaten fitten.
 
@@ -74,12 +74,19 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 
 Einrichten (einmalig):
 
-1. Repository öffentlich stellen, Settings → Pages → Source „GitHub Actions“. Die Seite liegt dann zunächst unter `https://allgaierdominik.github.io/heatcircuit/`.
+1. Repository öffentlich stellen, Settings → Pages → Source „GitHub Actions“. Die Seite liegt unter `https://heatcircuit.github.io` (Repository `heatcircuit/heatcircuit.github.io` der Organisation `heatcircuit`).
 2. Eigene Domain `www.heatcircuit.de`: Domain bei einem Anbieter registrieren und im DNS eintragen:
-   - `www` → CNAME → `allgaierdominik.github.io`
+   - `www` → CNAME → `heatcircuit.github.io`
    - `@` (ohne www) → A-Einträge `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (GitHub leitet dann auf www weiter)
 3. GitHub: Settings → Pages → Custom domain `www.heatcircuit.de` → nach der DNS-Prüfung „Enforce HTTPS“ anhaken. Empfohlen: Profil-Settings → Pages → „Add a domain“ und `heatcircuit.de` verifizieren (schützt vor Übernahme der Domain durch andere).
-4. Optional: Settings → Secrets and variables → Actions → Variables: `UMAMI_WEBSITE_ID` und `SITE_DOMAIN` = `www.heatcircuit.de`.
+$1
+**Phase 8 – Veröffentlichung, Teil 2** (fertig)
+
+- Menü „Beispiele“ mit drei Projekten: Flachkollektor, Außenwand (Mauerwerk + Dämmung im Tagesgang, dynamisch über 4 Tage) und Kühlkörper (Leistungshalbleiter 25 W, Aufheizen); Werte mit Formelrechner hinterlegt
+- „Hilfe“: Kurzanleitung in fünf Schritten und Tastenübersicht
+- Ansicht verschieben auch mit Werkzeug „Ansicht“ (H), rechter Maustaste, Pfeiltasten und Touchpad
+- Bauteiltabelle passt immer in den rechten Bereich (ƒx-Spalte sichtbar); Breite des Bereichs per Ziehen am linken Rand änderbar (Doppelklick = Standard)
+- Beschreibung und Vorschau für Suchmaschinen und Links in sozialen Medien
 
 ### Bedienung
 

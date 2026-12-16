@@ -2,8 +2,8 @@
  * Kleine Links „Impressum“ und „Datenschutz“ unten rechts; öffnen jeweils
  * ein Fenster mit dem Text (keine eigene Seite nötig).
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, type ReactNode } from 'react';
+import { TextDialog } from '../ui/TextDialog';
 import { analyticsActive, isOptedOut, setOptOut } from '../analytics';
 import { MIT_TEXT, OWNER, PRIVACY_DATE, THIRD_PARTY } from './site';
 
@@ -161,43 +161,6 @@ function Datenschutz() {
   );
 }
 
-function LegalDialog({ page, onClose }: { page: Page; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.focus();
-    // Tasten nicht an den Editor weitergeben (z. B. Strg+C kopiert hier Text, nicht Bauteile)
-    const onKey = (e: KeyboardEvent) => {
-      e.stopPropagation();
-      if (e.key === 'Escape') onClose();
-      // Strg+A markiert nur den Text des Fensters, nicht die ganze Seite
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && ref.current) {
-        e.preventDefault();
-        const range = document.createRange();
-        range.selectNodeContents(ref.current.querySelector('.legal-body') ?? ref.current);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(range);
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
-  const title = page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung';
-  return (
-    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} className="dialog legal-dialog" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
-        <header className="legal-head">
-          <h2>{title}</h2>
-          <button type="button" className="dialog-close" onClick={onClose} aria-label="Schließen">
-            ×
-          </button>
-        </header>
-        <div className="legal-body">{page === 'impressum' ? <Impressum /> : <Datenschutz />}</div>
-      </div>
-    </div>
-  );
-}
-
 export function LegalLinks(): ReactNode {
   const [page, setPage] = useState<Page | null>(null);
   return (
@@ -208,7 +171,11 @@ export function LegalLinks(): ReactNode {
       <button type="button" onClick={() => setPage('datenschutz')}>
         Datenschutz
       </button>
-      {page && createPortal(<LegalDialog page={page} onClose={() => setPage(null)} />, document.body)}
+      {page && (
+        <TextDialog title={page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} onClose={() => setPage(null)}>
+          {page === 'impressum' ? <Impressum /> : <Datenschutz />}
+        </TextDialog>
+      )}
     </span>
   );
 }

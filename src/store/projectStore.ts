@@ -14,7 +14,7 @@ import type { FitFailure, FitProgress, FitResult } from '../fitting/fit';
 
 export const HISTORY_LIMIT = 100;
 
-export type Tool = 'select' | 'node' | ElementType;
+export type Tool = 'select' | 'pan' | 'node' | ElementType;
 
 export interface Notice {
   kind: 'info' | 'error';

@@ -3,8 +3,19 @@ import { ELEMENT_INFO } from '../model/types';
 import { useProjectStore, type Tool } from '../store/projectStore';
 
 function Icon({ tool }: { tool: Tool }) {
-  const c = tool === 'select' || tool === 'node' ? '#1f2937' : TYPE_COLORS[tool];
+  const c = tool === 'select' || tool === 'node' || tool === 'pan' ? '#1f2937' : TYPE_COLORS[tool];
   switch (tool) {
+    case 'pan':
+      return (
+        <path
+          d="M8.5 12.5 V6.5 a1.3 1.3 0 0 1 2.6 0 V11 M11.1 11 V5 a1.3 1.3 0 0 1 2.6 0 V11 M13.7 11 V6 a1.3 1.3 0 0 1 2.6 0 V12 M16.3 9.5 a1.3 1.3 0 0 1 2.6 0 V14 c0 4 -2.6 6.5 -6 6.5 c-2.6 0 -4 -1.2 -5.5 -3.5 L4.6 13.8 a1.3 1.3 0 0 1 2 -1.6 L8.5 14"
+          fill="none"
+          stroke={c}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      );
     case 'select':
       return <path d="M7 4 L7 19 L11 15 L14 21 L16.5 20 L13.5 14 L19 14 Z" fill="none" stroke={c} strokeWidth={1.6} strokeLinejoin="round" />;
     case 'node':
@@ -37,6 +48,7 @@ function Icon({ tool }: { tool: Tool }) {
 
 const TOOLS: { tool: Tool; label: string }[] = [
   { tool: 'select', label: 'Auswählen' },
+  { tool: 'pan', label: 'Ansicht verschieben (H) – auch: rechte oder mittlere Maustaste ziehen, Leertaste + Ziehen, Pfeiltasten' },
   { tool: 'node', label: 'Temperaturknoten' },
   { tool: 'COND', label: `${ELEMENT_INFO.COND.label} (COND)` },
   { tool: 'CONV', label: `${ELEMENT_INFO.CONV.label} (CONV)` },
@@ -52,11 +64,11 @@ export function Toolbar() {
   const setTool = useProjectStore((s) => s.setTool);
   return (
     <aside className="toolbar" aria-label="Werkzeuge">
-      {TOOLS.map(({ tool, label }, i) => (
+      {TOOLS.map(({ tool, label }) => (
         <button
           key={tool}
           type="button"
-          className={`tool${active === tool ? ' active' : ''}${i === 2 || i === 6 ? ' group-start' : ''}`}
+          className={`tool${active === tool ? ' active' : ''}${tool === 'node' || tool === 'COND' || tool === 'CAP' ? ' group-start' : ''}`}
           onClick={() => setTool(tool)}
           title={label}
           aria-label={label}
@@ -65,7 +77,7 @@ export function Toolbar() {
           <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
             <Icon tool={tool} />
           </svg>
-          <span className="tool-label">{tool === 'select' ? 'Auswahl' : tool === 'node' ? 'Knoten' : ELEMENT_INFO[tool].short}</span>
+          <span className="tool-label">{tool === 'select' ? 'Auswahl' : tool === 'pan' ? 'Ansicht' : tool === 'node' ? 'Knoten' : ELEMENT_INFO[tool].short}</span>
         </button>
       ))}
     </aside>
