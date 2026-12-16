@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { FILE_EXTENSION } from '../model/fileFormat';
-import { loadSample, newProject, openProjectFile, saveProjectToFile } from '../store/fileActions';
+import { newProject, openProjectFile, saveProjectToFile } from '../store/fileActions';
+import { ExamplesMenu } from './ExamplesMenu';
+import { HelpButton } from './HelpDialog';
 import { useProjectStore } from '../store/projectStore';
 
 export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLInputElement | null> }) {
@@ -47,9 +49,8 @@ export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLIn
           ↷
         </button>
         <span className="sep" />
-        <button type="button" onClick={loadSample} title="Beispielprojekt Flachkollektor laden">
-          Beispiel laden
-        </button>
+        <ExamplesMenu />
+        <HelpButton />
       </nav>
       <div className="project-title">
         <input

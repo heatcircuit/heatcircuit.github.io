@@ -116,6 +116,14 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
         <p className="muted pad">Noch keine Bauteile. Die Tabelle füllt sich automatisch, sobald Bauteile gezeichnet werden.</p>
       ) : (
         <table>
+          <colgroup>
+            <col className="c-type" />
+            <col className="c-name" />
+            <col className="c-conn" />
+            <col className="c-value" />
+            <col className="c-unit" />
+            <col className="c-fx" />
+          </colgroup>
           <thead>
             <tr>
               <th>Typ</th>
@@ -154,8 +162,12 @@ export function ComponentTable({ issues }: { issues: Issue[] }) {
                         </span>
                       )}
                     </td>
-                    <td className="name-cell">{r.name}</td>
-                    <td className="muted">{r.connection}</td>
+                    <td className="name-cell" title={r.name}>
+                      {r.name}
+                    </td>
+                    <td className="muted conn-cell" title={r.connection}>
+                      {r.connection}
+                    </td>
                     <td className="num">
                       {r.editable ? (
                         <NumberInput

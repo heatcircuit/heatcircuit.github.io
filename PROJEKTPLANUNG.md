@@ -327,7 +327,7 @@ Prinzip: **Rechenkern (`model`, `physics`, `solver`, `fitting`) ist völlig unab
 | **5 – Formelrechner** ✅ | Dialog mit Formeln, Materialbibliothek, Konvektionskorrelationen, Strahlung inkl. Nichtlinearität | Komfortable Parametrierung (erledigt 15.12.2026) |
 | **6 – Einrasthilfe Komfort** ✅ | Befehle Ausrichten/Verteilen, Kopieren/Einfügen (Hilfslinien und Drehen bereits in Phase 2) | Komfortabler Editor (erledigt 15.12.2026) |
 | **7 – Fitting** ✅ | CSV-Import, Zuordnung, Levenberg-Marquardt, Live-Fortschritt, Ergebnisübernahme | Parameteridentifikation (erledigt 16.12.2026) |
-| **8 – Veröffentlichung** (Teil 1 ✅) | Hosting, Statistik, Impressum/Datenschutz (erledigt 16.12.2026); offen: weitere Beispielprojekte (Wand, Kühlkörper), Kurzanleitung, Feinschliff | Öffentlich erreichbare Version 1.0 |
+| **8 – Veröffentlichung** ✅ | Hosting, Statistik, Impressum/Datenschutz; Beispielprojekte (Wand, Kühlkörper), Kurzanleitung, Feinschliff (erledigt 16.12.2026) | Öffentlich erreichbare Version 1.0 |
 
 Nach jeder Phase gibt es einen lauffähigen Stand zum Ausprobieren und Feedback.
 

@@ -12,9 +12,11 @@ import { Toolbar } from './panels/Toolbar';
 import { saveProjectToFile } from './store/fileActions';
 import { ELEMENT_INFO } from './model/types';
 import { useProjectStore, type Tool } from './store/projectStore';
+import { useRightWidth } from './ui/useRightWidth';
 
 function toolHint(tool: Tool, connecting: boolean): string {
   if (tool === 'select') return 'Auswahl: Klicken wählt · Ziehen verschiebt · Doppelklick benennt · Entf löscht · R dreht';
+  if (tool === 'pan') return 'Ansicht verschieben: Ziehen bewegt die Ansicht · Mausrad zoomt · Esc = Auswahl';
   if (tool === 'node') return 'Knoten: Auf die Fläche klicken · Alt = ohne Einrasten · Esc = fertig';
   if (tool === 'CAP' || tool === 'TSRC' || tool === 'QSRC') return `${ELEMENT_INFO[tool].label}: Knoten anklicken · Esc = fertig`;
   const flow = tool === 'FLOW';
@@ -35,6 +37,7 @@ export function App() {
   const notice = useProjectStore((s) => s.notice);
   const issues = useMemo(() => validateProject(project), [project]);
   const [zoom, setZoom] = useState(1);
+  const right = useRightWidth();
   const onViewportChange = useMemo(() => (v: Viewport) => setZoom(v.scale), []);
 
   // Tastenkürzel
@@ -95,7 +98,10 @@ export function App() {
   }, [notice]);
 
   return (
-    <div className="app">
+    <div
+      className="app"
+      style={right.width ? { gridTemplateColumns: `68px minmax(0, 1fr) ${right.width}px` } : undefined}
+    >
       <MenuBar fileInputRef={fileInputRef} />
       <Toolbar />
       <main className="center">
@@ -103,6 +109,15 @@ export function App() {
         <BottomPanel />
       </main>
       <aside className="right-panel">
+        <div
+          className="right-resize"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Breite ändern"
+          title="Ziehen, um die Breite zu ändern · Doppelklick = Standardbreite"
+          onPointerDown={right.startResize}
+          onDoubleClick={right.reset}
+        />
         <ComponentTable issues={issues} />
         <PropertiesPanel />
         <IssuesList issues={issues} />

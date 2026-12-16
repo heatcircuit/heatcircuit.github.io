@@ -1,7 +1,7 @@
 /** Datei-Aktionen der Menüleiste: Neu, Öffnen, Speichern, Beispiel laden. */
 import { createEmptyProject } from '../model/factory';
 import { fileNameFor, parseProject, serializeProject } from '../model/fileFormat';
-import { createSampleProject } from '../model/sample';
+import { EXAMPLES } from '../model/examples';
 import { sizeClass, track } from '../analytics';
 import { useProjectStore } from './projectStore';
 
@@ -18,11 +18,12 @@ export function newProject(): void {
   track('neues-projekt');
 }
 
-export function loadSample(): void {
+export function loadSample(id = 'kollektor'): void {
+  const example = EXAMPLES.find((e) => e.id === id) ?? EXAMPLES[0];
   if (!confirmDiscard()) return;
-  useProjectStore.getState().replaceProject(createSampleProject());
-  useProjectStore.getState().setNotice({ kind: 'info', text: 'Beispielprojekt geladen.' });
-  track('beispiel-laden');
+  useProjectStore.getState().replaceProject(example.create());
+  useProjectStore.getState().setNotice({ kind: 'info', text: `Beispiel „${example.title}“ geladen.` });
+  track('beispiel-laden', { beispiel: example.id });
 }
 
 export function saveProjectToFile(): void {

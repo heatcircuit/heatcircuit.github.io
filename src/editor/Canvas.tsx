@@ -145,17 +145,28 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
     setEditing(null);
   }, [loadId, fitToView]);
 
-  // ---------- Zoom per Mausrad ----------
+  // ---------- Mausrad / Touchpad ----------
+  // Mausrad und Zwei-Finger-Zoom (Strg) zoomen; Umschalt + Rad sowie
+  // Touchpad-Wischen mit seitlichem Anteil verschieben die Ansicht.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     const onWheel = (ev: WheelEvent) => {
       ev.preventDefault();
+      const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? svg.clientHeight : 1;
+      const dx = ev.deltaX * unit;
+      const dy = ev.deltaY * unit;
+      if (!ev.ctrlKey && (ev.shiftKey || dx !== 0)) {
+        // Umschalt + Rad: senkrechtes Rad bewegt waagerecht
+        const [px, py] = ev.shiftKey && dx === 0 ? [dy, 0] : [dx, dy];
+        setView((v) => ({ ...v, x: v.x - px, y: v.y - py }));
+        return;
+      }
       const rect = svg.getBoundingClientRect();
       const mx = ev.clientX - rect.left;
       const my = ev.clientY - rect.top;
       setView((v) => {
-        const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, v.scale * Math.exp(-ev.deltaY * 0.0015)));
+        const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, v.scale * Math.exp(-dy * (ev.ctrlKey ? 0.01 : 0.0015))));
         const k = scale / v.scale;
         return { scale, x: mx - (mx - v.x) * k, y: my - (my - v.y) * k };
       });
@@ -190,6 +201,19 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
       }
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
+      // Pfeiltasten verschieben die Ansicht (mit Umschalt weiter)
+      const arrows: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+      if (e.key in arrows && !mod && !e.altKey) {
+        e.preventDefault();
+        const step = e.shiftKey ? 300 : 80;
+        const [ax, ay] = arrows[e.key];
+        setView((v) => ({ ...v, x: v.x + ax * step, y: v.y + ay * step }));
+        return;
+      }
+      if (key === 'h' && !mod && !e.altKey) {
+        s.setTool('pan');
+        return;
+      }
       if (mod && !e.shiftKey && !e.altKey && ['c', 'x', 'v', 'd'].includes(key)) {
         if (key === 'v') {
           e.preventDefault();
@@ -282,10 +306,19 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
   };
 
   // ---------- Zeiger-Ereignisse ----------
+  /** Zeiger festhalten; schlägt bei bereits beendeten Zeigern fehl – dann ohne. */
+  const capture = (pointerId: number) => {
+    try {
+      svgRef.current?.setPointerCapture(pointerId);
+    } catch {
+      // ignorieren
+    }
+  };
+
   const startPan = (ev: React.PointerEvent) => {
     const v = viewRef.current;
     gesture.current = { kind: 'pan', startX: ev.clientX, startY: ev.clientY, viewX: v.x, viewY: v.y };
-    svgRef.current!.setPointerCapture(ev.pointerId);
+    capture(ev.pointerId);
     setPanning(true);
   };
 
@@ -297,7 +330,8 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
 
   const onBackgroundPointerDown = (ev: React.PointerEvent<SVGSVGElement>) => {
     finishEditing();
-    if (ev.button === 1 || (ev.button === 0 && spaceDown.current)) {
+    // Ansicht verschieben: mittlere/rechte Maustaste, Leertaste + Ziehen oder Werkzeug „Verschieben“
+    if (ev.button === 1 || ev.button === 2 || (ev.button === 0 && (spaceDown.current || tool === 'pan'))) {
       ev.preventDefault();
       startPan(ev);
       return;
@@ -307,7 +341,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
     if (tool === 'select') {
       const additive = ev.ctrlKey || ev.metaKey || ev.shiftKey;
       gesture.current = { kind: 'marquee', startWorld: world, additive, base: additive ? selection : [] };
-      svgRef.current!.setPointerCapture(ev.pointerId);
+      capture(ev.pointerId);
     } else if (tool === 'node') {
       ev.preventDefault(); // Fokus nicht an die Fläche verlieren (Namensfeld)
       createNodeAt(snapPoint(world, allPositions(project), snapOpts(ev.altKey)).point);
@@ -321,7 +355,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
   };
 
   const onItemPointerDown = (id: string, isNode: boolean) => (ev: React.PointerEvent) => {
-    if (ev.button === 1 || spaceDown.current) return; // an die Fläche weiterreichen (Ansicht verschieben)
+    if (ev.button === 1 || ev.button === 2 || spaceDown.current || tool === 'pan') return; // an die Fläche weiterreichen (Ansicht verschieben)
     if (ev.button !== 0) return;
     ev.stopPropagation();
     ev.preventDefault();
@@ -343,7 +377,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
       }
       if (!selection.includes(id)) setSelection([id]);
       gesture.current = { kind: 'press', id, startX: ev.clientX, startY: ev.clientY, startWorld: toWorld(ev.clientX, ev.clientY) };
-      svgRef.current!.setPointerCapture(ev.pointerId);
+      capture(ev.pointerId);
     } else if (isNode && isTwoTerminalTool(tool)) {
       connectTo(id);
     } else if (isNode && isOneTerminalTool(tool)) {
@@ -583,7 +617,7 @@ export function Canvas({ onViewportChange }: { onViewportChange?: (v: Viewport) 
       {project.nodes.length === 0 && tool !== 'node' && (
         <div className="canvas-empty">
           <p>Das Projekt ist noch leer.</p>
-          <p className="muted">Links das Werkzeug „Knoten“ wählen und auf die Fläche klicken – oder oben „Beispiel laden“.</p>
+          <p className="muted">Links das Werkzeug „Knoten“ wählen und auf die Fläche klicken – oder oben unter „Beispiele“ ein fertiges Projekt laden.</p>
         </div>
       )}
       <SelectionBar />

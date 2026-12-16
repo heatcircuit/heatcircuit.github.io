@@ -650,10 +650,6 @@ button {
   .menubar {
     gap: 8px;
   }
-  .component-table td:nth-child(3),
-  .component-table th:nth-child(3) {
-    display: none;
-  }
 }
 
 /* Zahleneingaben */
@@ -1562,4 +1558,180 @@ label.inline {
   align-items: center;
   gap: 6px;
   font-weight: 600;
+}
+.canvas.tool-pan,
+.canvas.tool-pan .sym {
+  cursor: grab;
+}
+.canvas.panning,
+.canvas.panning .sym {
+  cursor: grabbing;
+}
+
+/* Bauteiltabelle: passt immer in die Breite des Bereichs */
+.component-table table {
+  table-layout: fixed;
+}
+.component-table col.c-type {
+  width: 54px;
+}
+.component-table col.c-value {
+  width: 84px;
+}
+.component-table col.c-unit {
+  width: 40px;
+}
+.component-table col.c-fx {
+  width: 30px;
+}
+.component-table thead th,
+.component-table td {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.component-table td.name-cell,
+.component-table td.conn-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.component-table td.num .num-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.component-table .badge {
+  min-width: 0;
+  width: 40px;
+  box-sizing: border-box;
+}
+/* Breite des rechten Bereichs per Ziehen */
+.right-resize {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 6;
+}
+.right-resize:hover {
+  background: linear-gradient(90deg, transparent 3px, var(--accent) 3px, var(--accent) 5px, transparent 5px);
+}
+.right-panel {
+  position: relative;
+}
+.component-table col.c-type {
+  width: 46px;
+}
+.component-table col.c-value {
+  width: 70px;
+}
+.component-table col.c-unit {
+  width: 36px;
+}
+.component-table col.c-fx {
+  width: 26px;
+}
+.component-table col.c-conn {
+  width: 38%;
+}
+.component-table .badge {
+  width: 36px;
+}
+.component-table td.unit {
+  padding-left: 3px;
+  padding-right: 0;
+}
+/* Wenig Platz: Spalte „Verbindung“ einklappen (steht auch unter Eigenschaften) */
+@container table-area (max-width: 380px) {
+  .component-table col.c-conn {
+    width: 0;
+  }
+  .component-table td.conn-cell,
+  .component-table thead th:nth-child(3) {
+    padding: 0;
+    font-size: 0;
+    border-left: 0;
+  }
+}
+.component-table {
+  container: table-area / inline-size;
+}
+
+/* Menü „Beispiele“ */
+.menu-dropdown {
+  position: relative;
+}
+.menu-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  padding: 4px;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.menu-actions .menu-popup button {
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  white-space: normal;
+}
+.menu-actions .menu-popup button:hover {
+  background: var(--accent-soft);
+}
+.menu-popup button span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Kurzanleitung */
+.legal-body h3 {
+  font-size: 14px;
+  margin: 16px 0 6px;
+}
+.help-steps li {
+  margin-bottom: 6px;
+}
+.help-keys {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+}
+.help-keys td {
+  border-bottom: 1px solid var(--border-soft);
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+.help-keys td:first-child {
+  white-space: nowrap;
+  color: var(--muted);
+  width: 1%;
+  padding-right: 16px;
+}
+kbd {
+  font-family: inherit;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0 4px;
+  background: #f9fafb;
+}
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
 }
