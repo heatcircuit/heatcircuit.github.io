@@ -8,6 +8,7 @@ import { newId, suggestElementName, suggestNodeName } from './factory';
 import {
   isTwoTerminal,
   type CircuitElement,
+  type FitSettings,
   type FormulaRef,
   type OneTerminalType,
   type Profile,
@@ -274,4 +275,12 @@ export function itemsInRect(project: Project, r: { x1: number; y1: number; x2: n
   const maxY = Math.max(r.y1, r.y2);
   const inside = (p: Point) => p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY;
   return [...project.nodes.filter(inside), ...project.elements.filter(inside)].map((i) => i.id);
+}
+
+/** Fitting-Einstellungen eines Bauteils ändern (Häkchen, Grenzen). */
+export function setFit(draft: Project, id: string, patch: Partial<FitSettings>): void {
+  const e = draft.elements.find((x) => x.id === id);
+  if (!e) return;
+  const next = { enabled: false, ...e.fit, ...patch };
+  e.fit = next.enabled || next.min !== undefined || next.max !== undefined ? next : null;
 }

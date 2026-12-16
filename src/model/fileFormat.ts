@@ -6,6 +6,7 @@
  * einen kaputten Zustand zu bringen.
  */
 import { defaultSimulation } from './factory';
+import { parseFitting } from './fitting';
 import {
   ELEMENT_TYPES,
   FILE_FORMAT,
@@ -248,7 +249,7 @@ export function parseProject(text: string): ParseResult {
       elements: arr(data.elements ?? [], 'elements').map((e, i) => parseElement(e, `elements[${i}]`)),
       series: arr(data.series ?? [], 'series').map((s, i) => parseSeries(s, `series[${i}]`)),
       simulation: parseSimulation(data.simulation, 'simulation'),
-      fitting: isObj(data.fitting) ? data.fitting : {},
+      fitting: parseFitting(data.fitting),
     };
     const ids = new Set<string>();
     for (const item of [...project.nodes, ...project.elements, ...project.series]) {

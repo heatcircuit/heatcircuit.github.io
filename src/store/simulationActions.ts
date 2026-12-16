@@ -42,7 +42,7 @@ export function runTransient(): void {
       setNotice({ kind: 'error', text: `Rechenfehler: ${msg.message}` });
       return;
     }
-    finish(project, msg.result, performance.now() - started);
+    if (msg.type === 'done') finish(project, msg.result, performance.now() - started);
   };
   w.onerror = (e) => {
     stopWorker();

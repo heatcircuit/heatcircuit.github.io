@@ -391,6 +391,67 @@ button {
   background: var(--bg);
 }
 
+.selection-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 4;
+  max-width: calc(100% - 16px);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.selection-bar button {
+  flex: 0 0 auto;
+}
+@media (max-width: 1100px) {
+  .sel-count {
+    display: none;
+  }
+}
+.selection-bar button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #374151;
+  cursor: pointer;
+}
+.selection-bar button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: #fdba74;
+  color: #9a3412;
+}
+.selection-bar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.selection-bar .sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+}
+.sel-count {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
 /* Unterer Bereich */
 .bottom-panel {
   border-top: 1px solid var(--border);
@@ -1301,4 +1362,147 @@ p.prop-error {
   border: none;
   margin-left: 6px;
   color: inherit;
+}
+
+/* Fitting */
+.fit-tab {
+  display: grid;
+  grid-template-columns: minmax(340px, 1fr) minmax(360px, 1.2fr);
+  gap: 16px;
+  font-size: 12px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .fit-tab {
+    grid-template-columns: 1fr;
+  }
+}
+.fit-section {
+  margin-bottom: 10px;
+}
+.fit-section h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.fit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+.fit-row > button,
+.fit-paste button {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 4px;
+  padding: 3px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.fit-row > button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: #fdba74;
+}
+.fit-row > button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.fit-row > button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fit-row > button.link {
+  border: none;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding: 0;
+}
+.fit-row label.inline,
+label.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.fit-row .num-input {
+  width: 80px;
+  border-color: var(--border);
+  background: #fff;
+}
+.fit-paste {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 4px 0;
+}
+.fit-paste textarea {
+  flex: 1;
+  font: 12px/1.35 ui-monospace, Consolas, monospace;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+.fit-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.fit-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid var(--border);
+}
+.fit-table td {
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+.fit-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fit-table tr.selected td {
+  background: var(--accent-soft);
+}
+.fit-table tr.blocked td {
+  color: var(--muted);
+}
+.fit-table select {
+  font: inherit;
+  padding: 1px 2px;
+  max-width: 100%;
+}
+.fit-table .num-input {
+  width: 76px;
+  text-align: right;
+  border-color: var(--border);
+  background: #fff;
+}
+.fit-table .badge {
+  font-size: 10px;
+}
+.fit-output .sim-controls {
+  margin-bottom: 6px;
+}
+.fit-result p {
+  margin: 4px 0 6px;
+}
+.fit-result .results-grid {
+  margin-bottom: 6px;
+}
+.fit-result .results-grid td {
+  cursor: default;
+}
+.bound-flag {
+  color: var(--warning);
+}
+.fit-result .results-grid tr.pick td {
+  cursor: pointer;
 }

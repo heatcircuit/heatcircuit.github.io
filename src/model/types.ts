@@ -9,6 +9,8 @@
  * - Koordinaten sind Zeichenflächen-Koordinaten (Pixel bei Zoom 100 %).
  */
 
+import type { FittingConfig } from './fitting';
+
 export const FILE_FORMAT = 'heatcircuit';
 export const FILE_VERSION = 1;
 
@@ -153,8 +155,8 @@ export interface Project {
   elements: CircuitElement[];
   series: TimeSeries[];
   simulation: SimulationSettings;
-  /** Wird in Phase 7 ausgestaltet. */
-  fitting: Record<string, unknown>;
+  /** Messdaten und Einstellungen für die Parameteranpassung. */
+  fitting: FittingConfig;
 }
 
 export function isTwoTerminal(e: CircuitElement): e is TwoTerminalElement {

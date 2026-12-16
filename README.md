@@ -51,6 +51,21 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Materialbibliothek (λ, ρ, c) mit eigenen Materialien (im Browser gespeichert)
 - Die Eingaben werden am Bauteil gespeichert; erneutes Öffnen zeigt sie wieder. Direktes Ändern des Werts löst die Verknüpfung.
 
+**Phase 6 – Editor-Komfort** (fertig)
+
+- Leiste über der Zeichenfläche, sobald etwas gewählt ist: Kopieren, Ausschneiden, Einfügen, Duplizieren, Drehen, Löschen
+- Ausrichten (links, mittig, rechts, oben, mittig, unten) ab 2 Objekten, gleichmäßig verteilen (horizontal/vertikal) ab 3 Objekten
+- Kopieren übernimmt Werte, Formeln und Zeitverläufe; doppelte Namen werden durchnummeriert (Glas → Glas_2, N1 → N2); ein Bauteil ohne seine Knoten kopiert die Knoten mit
+- Die Zwischenablage gilt auch für andere Projekte und Browser-Tabs
+
+**Phase 7 – Fitting** (fertig)
+
+- Reiter „Fitting“: Messdaten als CSV/Text laden oder einfügen (Trennzeichen, Dezimalkomma, Kopfzeile und Datum/Uhrzeit werden erkannt); „Beispieldaten“ passt zum Beispielprojekt
+- Messspalten Knoten zuordnen (Vergleich) oder als Eingang einer Temperatur-/Wärmestromquelle verwenden (wird als Zeitreihe übernommen); passende Namen werden automatisch zugeordnet
+- Anzupassende Werte ankreuzen, Grenzen optional (sonst Startwert ÷ 10 … × 10); Auswertezeitraum einschränkbar
+- Levenberg-Marquardt im Hintergrund mit Fortschritt und Abbrechen; Ergebnis mit Unsicherheit (± σ), RMSE je Messgröße, Warnungen bei Grenzen und stark korrelierten Parametern, Diagramm Messung / Start / angepasst
+- „Werte übernehmen“ schreibt die Werte in die Bauteile (Strg+Z macht es rückgängig); Messdaten und Zuordnung werden mit dem Projekt gespeichert
+
 ### Bedienung
 
 | Aktion | Wie |
@@ -61,6 +76,7 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 | Abbrechen / Werkzeug beenden | Esc |
 | Berechnen (stationär oder dynamisch) | Strg+Enter |
 | Formelrechner: Ergebnis übernehmen / schließen | Strg+Enter / Esc |
+| Kopieren / Ausschneiden / Einfügen / Duplizieren | Strg+C / Strg+X / Strg+V / Strg+D |
 
 ## Entwicklung
 

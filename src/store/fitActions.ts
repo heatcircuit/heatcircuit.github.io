@@ -1,0 +1,84 @@
+/**
+ * Fitting starten, abbrechen, Ergebnis übernehmen.
+ */
+import { buildProblem, fitProject, type FitResult } from '../fitting/fit';
+import { setElementValue } from '../model/edit';
+import type { WorkerRequest, WorkerResponse } from '../solver/worker';
+import { useProjectStore } from './projectStore';
+
+let worker: Worker | null = null;
+
+function stop() {
+  worker?.terminate();
+  worker = null;
+  useProjectStore.getState().setFitRun(null);
+}
+
+export function startFit(): void {
+  const s = useProjectStore.getState();
+  if (s.fitRun || s.running) return;
+  const check = buildProblem(s.project);
+  if ('ok' in check) {
+    s.setFitResult(check);
+    return;
+  }
+  s.setFitResult(null);
+  const project = s.project;
+  if (typeof Worker === 'undefined') {
+    s.setFitResult(fitProject(project));
+    return;
+  }
+  s.setFitRun({ progress: null });
+  const w = new Worker(new URL('../solver/worker.ts', import.meta.url), { type: 'module' });
+  worker = w;
+  w.onmessage = (e: MessageEvent<WorkerResponse>) => {
+    const msg = e.data;
+    const st = useProjectStore.getState();
+    if (msg.type === 'fitProgress') {
+      st.setFitRun({ progress: msg.progress });
+      return;
+    }
+    stop();
+    if (msg.type === 'fitDone') {
+      st.setFitResult(msg.result);
+      st.setNotice(
+        msg.result.ok
+          ? { kind: 'info', text: `Fitting fertig: RMSE ${fmtK(msg.result.rmseStart)} → ${fmtK(msg.result.rmse)}.` }
+          : { kind: 'error', text: msg.result.message },
+      );
+    } else if (msg.type === 'error') {
+      st.setFitResult({ ok: false, message: `Rechenfehler: ${msg.message}` });
+    }
+  };
+  w.onerror = (e) => {
+    stop();
+    useProjectStore.getState().setFitResult({ ok: false, message: `Rechenfehler: ${e.message || 'unbekannt'}` });
+  };
+  w.postMessage({ type: 'fit', project } satisfies WorkerRequest);
+}
+
+export function cancelFit(): void {
+  if (!worker) return;
+  stop();
+  useProjectStore.getState().setNotice({ kind: 'info', text: 'Fitting abgebrochen.' });
+}
+
+/** Angepasste Werte in die Bauteile schreiben (rückgängig machbar). */
+export function applyFit(result: FitResult): void {
+  const s = useProjectStore.getState();
+  const present = new Set(s.project.elements.map((e) => e.id));
+  const items = result.params.map((p, i) => ({ id: p.id, value: round6(result.values[i]) })).filter((x) => present.has(x.id));
+  s.commit((d) => {
+    for (const { id, value } of items) setElementValue(d, id, value);
+  });
+  s.setFitResult(null);
+  s.setNotice({ kind: 'info', text: `${items.length} angepasste Wert${items.length === 1 ? '' : 'e'} übernommen (Strg+Z macht es rückgängig).` });
+}
+
+function round6(x: number): number {
+  return Number(x.toPrecision(6));
+}
+
+function fmtK(x: number): string {
+  return `${x.toLocaleString('de-DE', { maximumSignificantDigits: 3 })} K`;
+}
