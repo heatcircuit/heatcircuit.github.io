@@ -1,6 +1,7 @@
 import { TYPE_COLORS } from '../editor/Symbols';
 import { ELEMENT_INFO } from '../model/types';
 import { useProjectStore, type Tool } from '../store/projectStore';
+import { t, tr } from '../i18n';
 
 function Icon({ tool }: { tool: Tool }) {
   const c = tool === 'select' || tool === 'node' || tool === 'pan' ? '#1f2937' : TYPE_COLORS[tool];
@@ -46,25 +47,25 @@ function Icon({ tool }: { tool: Tool }) {
   }
 }
 
-const TOOLS: { tool: Tool; label: string }[] = [
-  { tool: 'select', label: 'Auswählen' },
-  { tool: 'pan', label: 'Ansicht verschieben (H) – auch: rechte oder mittlere Maustaste ziehen, Leertaste + Ziehen, Pfeiltasten' },
-  { tool: 'node', label: 'Temperaturknoten' },
-  { tool: 'COND', label: `${ELEMENT_INFO.COND.label} (COND)` },
-  { tool: 'CONV', label: `${ELEMENT_INFO.CONV.label} (CONV)` },
-  { tool: 'RAD', label: `${ELEMENT_INFO.RAD.label} (RAD)` },
-  { tool: 'FLOW', label: `${ELEMENT_INFO.FLOW.label} (FLOW)` },
-  { tool: 'CAP', label: ELEMENT_INFO.CAP.label },
-  { tool: 'TSRC', label: ELEMENT_INFO.TSRC.label },
-  { tool: 'QSRC', label: ELEMENT_INFO.QSRC.label },
+const tools = (): { tool: Tool; label: string }[] => [
+  { tool: 'select', label: t('Auswählen') },
+  { tool: 'pan', label: t('Ansicht verschieben (H) – auch: rechte oder mittlere Maustaste ziehen, Leertaste + Ziehen, Pfeiltasten') },
+  { tool: 'node', label: t('Temperaturknoten') },
+  { tool: 'COND', label: `${tr(ELEMENT_INFO.COND.label)} (COND)` },
+  { tool: 'CONV', label: `${tr(ELEMENT_INFO.CONV.label)} (CONV)` },
+  { tool: 'RAD', label: `${tr(ELEMENT_INFO.RAD.label)} (RAD)` },
+  { tool: 'FLOW', label: `${tr(ELEMENT_INFO.FLOW.label)} (FLOW)` },
+  { tool: 'CAP', label: tr(ELEMENT_INFO.CAP.label) },
+  { tool: 'TSRC', label: tr(ELEMENT_INFO.TSRC.label) },
+  { tool: 'QSRC', label: tr(ELEMENT_INFO.QSRC.label) },
 ];
 
 export function Toolbar() {
   const active = useProjectStore((s) => s.tool);
   const setTool = useProjectStore((s) => s.setTool);
   return (
-    <aside className="toolbar" aria-label="Werkzeuge">
-      {TOOLS.map(({ tool, label }) => (
+    <aside className="toolbar" aria-label={t('Werkzeuge')}>
+      {tools().map(({ tool, label }) => (
         <button
           key={tool}
           type="button"
@@ -77,7 +78,7 @@ export function Toolbar() {
           <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
             <Icon tool={tool} />
           </svg>
-          <span className="tool-label">{tool === 'select' ? 'Auswahl' : tool === 'pan' ? 'Ansicht' : tool === 'node' ? 'Knoten' : ELEMENT_INFO[tool].short}</span>
+          <span className="tool-label">{tool === 'select' ? t('Auswahl') : tool === 'pan' ? t('Ansicht') : tool === 'node' ? t('Knoten') : ELEMENT_INFO[tool].short}</span>
         </button>
       ))}
     </aside>

@@ -13,6 +13,7 @@ import type { Project } from '../model/types';
 import { luDecompose, luSolve, SingularMatrixError, type LU, type Matrix } from './linalg';
 import { assemble, buildNetwork, KELVIN, setTime, type SimIssue } from './network';
 import { evaluate, iterateNetwork, singularIssue, type SimFailure } from './steady';
+import { fmtInt, t } from '../i18n';
 
 /** Höchstzahl der Zeitschritte (Schutz vor versehentlich riesigen Rechnungen). */
 export const MAX_STEPS = 1_000_000;
@@ -47,17 +48,17 @@ export interface TransientOptions {
 
 export class CancelledError extends Error {
   constructor() {
-    super('Abgebrochen');
+    super(t('Abgebrochen'));
   }
 }
 
 /** Prüft Endzeit und Schrittweite; gibt Fehlermeldung oder null zurück. */
 export function checkTimeSettings(tEnd: number, dt: number): string | null {
-  if (!(tEnd > 0)) return 'Endzeit muss größer als 0 sein';
-  if (!(dt > 0)) return 'Zeitschritt muss größer als 0 sein';
-  if (dt > tEnd) return 'Zeitschritt ist größer als die Endzeit';
+  if (!(tEnd > 0)) return t('Endzeit muss größer als 0 sein');
+  if (!(dt > 0)) return t('Zeitschritt muss größer als 0 sein');
+  if (dt > tEnd) return t('Zeitschritt ist größer als die Endzeit');
   const steps = Math.ceil(tEnd / dt - 1e-9);
-  if (steps > MAX_STEPS) return `Zu viele Zeitschritte (${steps.toLocaleString('de-DE')}, maximal ${MAX_STEPS.toLocaleString('de-DE')}) – Zeitschritt vergrößern`;
+  if (steps > MAX_STEPS) return t('Zu viele Zeitschritte ({n}, maximal {max}) – Zeitschritt vergrößern', { n: fmtInt(steps), max: fmtInt(MAX_STEPS) });
   return null;
 }
 
@@ -71,7 +72,7 @@ export function solveTransient(project: Project, options: TransientOptions = {})
   if (net.capacities.length === 0) {
     issues.push({
       severity: 'warning',
-      message: 'Keine Wärmekapazität im Netz – die Temperaturen folgen den Quellen ohne Verzögerung.',
+      message: t('Keine Wärmekapazität im Netz – die Temperaturen folgen den Quellen ohne Verzögerung.'),
     });
   }
 
@@ -91,7 +92,7 @@ export function solveTransient(project: Project, options: TransientOptions = {})
   if (capOnFixed) {
     issues.push({
       severity: 'warning',
-      message: 'Eine Wärmekapazität sitzt an einem Knoten mit fester Temperatur – sie wirkt dort nicht.',
+      message: t('Eine Wärmekapazität sitzt an einem Knoten mit fester Temperatur – sie wirkt dort nicht.'),
     });
   }
   const th = new Float64Array(n).map((_, i) => (C[i] > 0 ? theta : 1));
@@ -196,7 +197,7 @@ export function solveTransient(project: Project, options: TransientOptions = {})
           maxIterWarned = true;
           issues.push({
             severity: 'warning',
-            message: `Strahlungsiteration bei t = ${t1} s nicht vollständig konvergiert – ggf. Zeitschritt verkleinern.`,
+            message: t('Strahlungsiteration bei t = {t} s nicht vollständig konvergiert – ggf. Zeitschritt verkleinern.', { t: t1 }),
           });
         }
       }

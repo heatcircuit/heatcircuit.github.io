@@ -2,6 +2,7 @@
  * Zeitabhängige Werte: Funktionen (Sprung, Rampe, Sinus) und Zeitreihen
  * (Tabelle, linear interpoliert, außerhalb konstant fortgesetzt).
  */
+import { t, tk, tr } from '../i18n';
 import type { CircuitElement, Profile, TimeSeries } from './types';
 
 export function profileAt(p: Profile, t: number): number {
@@ -63,26 +64,26 @@ export function valueFunction(e: CircuitElement, series: TimeSeries[]): ((t: num
 /** Prüft eine Funktion; gibt Fehlermeldung oder null zurück. */
 export function checkProfile(p: Profile): string | null {
   const finite = Object.values(p).every((v) => typeof v === 'string' || Number.isFinite(v));
-  if (!finite) return 'Verlauf enthält ungültige Zahlen';
-  if (p.kind === 'ramp' && !(p.t1 > p.t0)) return 'Rampe: Endzeit muss nach der Startzeit liegen';
-  if (p.kind === 'sine' && !(p.period > 0)) return 'Sinus: Periodendauer muss größer als 0 sein';
+  if (!finite) return t('Verlauf enthält ungültige Zahlen');
+  if (p.kind === 'ramp' && !(p.t1 > p.t0)) return t('Rampe: Endzeit muss nach der Startzeit liegen');
+  if (p.kind === 'sine' && !(p.period > 0)) return t('Sinus: Periodendauer muss größer als 0 sein');
   return null;
 }
 
 /** Prüft eine Zeitreihe; gibt Fehlermeldung oder null zurück. */
 export function checkSeries(s: Pick<TimeSeries, 't' | 'v'>): string | null {
-  if (s.t.length === 0) return 'Zeitreihe ist leer';
-  if (s.t.length !== s.v.length) return 'Zeitreihe: ungleich viele Zeiten und Werte';
+  if (s.t.length === 0) return t('Zeitreihe ist leer');
+  if (s.t.length !== s.v.length) return t('Zeitreihe: ungleich viele Zeiten und Werte');
   for (let i = 1; i < s.t.length; i++) {
-    if (!(s.t[i] > s.t[i - 1])) return `Zeitreihe: Zeiten müssen aufsteigend sein (Zeile ${i + 1})`;
+    if (!(s.t[i] > s.t[i - 1])) return t('Zeitreihe: Zeiten müssen aufsteigend sein (Zeile {n})', { n: i + 1 });
   }
   return null;
 }
 
 export const PROFILE_LABELS: Record<Profile['kind'], string> = {
-  step: 'Sprung',
-  ramp: 'Rampe',
-  sine: 'Sinus',
+  step: tk('Sprung'),
+  ramp: tk('Rampe'),
+  sine: tk('Sinus'),
 };
 
 /**
@@ -118,7 +119,7 @@ export function parseTwoColumns(text: string): { t: number[]; v: number[]; skipp
     t.push(a);
     v.push(b);
   }
-  if (t.length === 0) return { error: 'Keine Zahlenpaare gefunden (erwartet: Zeit in s; Wert)' };
+  if (t.length === 0) return { error: tr('Keine Zahlenpaare gefunden (erwartet: Zeit in s; Wert)') };
   const err = checkSeries({ t, v });
   if (err) return { error: err };
   return { t, v, skipped };

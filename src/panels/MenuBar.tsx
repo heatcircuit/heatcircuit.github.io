@@ -3,6 +3,8 @@ import { FILE_EXTENSION } from '../model/fileFormat';
 import { newProject, openProjectFile, saveProjectToFile } from '../store/fileActions';
 import { ExamplesMenu } from './ExamplesMenu';
 import { HelpButton } from './HelpDialog';
+import { LanguageSwitch } from './LanguageSwitch';
+import { t } from '../i18n';
 import { useProjectStore } from '../store/projectStore';
 
 export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLInputElement | null> }) {
@@ -20,8 +22,8 @@ export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLIn
 
   const applyTitle = () => {
     editing.current = false;
-    const t = draftTitle.trim() || 'Unbenannt';
-    if (t !== title) commit((p) => void (p.meta.title = t));
+    const next = draftTitle.trim() || t('Unbenannt');
+    if (next !== title) commit((p) => void (p.meta.title = next));
     else setDraftTitle(title);
   };
 
@@ -31,21 +33,21 @@ export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLIn
         <img src="./favicon.svg" alt="" width={22} height={22} />
         <span>HeatCircuit</span>
       </div>
-      <nav className="menu-actions" aria-label="Datei">
-        <button type="button" onClick={newProject} title="Neues Projekt">
-          Neu
+      <nav className="menu-actions" aria-label={t('Datei')}>
+        <button type="button" onClick={newProject} title={t('Neues Projekt')}>
+          {t('Neu')}
         </button>
-        <button type="button" onClick={() => fileInputRef.current?.click()} title="Projektdatei öffnen (Strg+O)">
-          Öffnen…
+        <button type="button" onClick={() => fileInputRef.current?.click()} title={t('Projektdatei öffnen (Strg+O)')}>
+          {t('Öffnen…')}
         </button>
-        <button type="button" onClick={saveProjectToFile} title="Als Datei speichern (Strg+S)">
-          Speichern
+        <button type="button" onClick={saveProjectToFile} title={t('Als Datei speichern (Strg+S)')}>
+          {t('Speichern')}
         </button>
         <span className="sep" />
-        <button type="button" onClick={undo} disabled={!canUndo} title="Rückgängig (Strg+Z)">
+        <button type="button" onClick={undo} disabled={!canUndo} title={t('Rückgängig (Strg+Z)')}>
           ↶
         </button>
-        <button type="button" onClick={redo} disabled={!canRedo} title="Wiederholen (Strg+Y)">
+        <button type="button" onClick={redo} disabled={!canRedo} title={t('Wiederholen (Strg+Y)')}>
           ↷
         </button>
         <span className="sep" />
@@ -54,7 +56,7 @@ export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLIn
       </nav>
       <div className="project-title">
         <input
-          aria-label="Projekttitel"
+          aria-label={t('Projekttitel')}
           value={draftTitle}
           onFocus={() => (editing.current = true)}
           onChange={(e) => setDraftTitle(e.target.value)}
@@ -69,11 +71,12 @@ export function MenuBar({ fileInputRef }: { fileInputRef: React.RefObject<HTMLIn
           }}
         />
         {dirty && (
-          <span className="dirty" title="Ungespeicherte Änderungen (im Browser zwischengespeichert)">
+          <span className="dirty" title={t('Ungespeicherte Änderungen (im Browser zwischengespeichert)')}>
             ●
           </span>
         )}
       </div>
+      <LanguageSwitch />
       <input
         ref={fileInputRef}
         type="file"

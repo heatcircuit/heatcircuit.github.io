@@ -13,16 +13,17 @@ import { saveProjectToFile } from './store/fileActions';
 import { ELEMENT_INFO } from './model/types';
 import { useProjectStore, type Tool } from './store/projectStore';
 import { useRightWidth } from './ui/useRightWidth';
+import { t, tr } from './i18n';
 
 function toolHint(tool: Tool, connecting: boolean): string {
-  if (tool === 'select') return 'Auswahl: Klicken wählt · Ziehen verschiebt · Doppelklick benennt · Entf löscht · R dreht';
-  if (tool === 'pan') return 'Ansicht verschieben: Ziehen bewegt die Ansicht · Mausrad zoomt · Esc = Auswahl';
-  if (tool === 'node') return 'Knoten: Auf die Fläche klicken · Alt = ohne Einrasten · Esc = fertig';
-  if (tool === 'CAP' || tool === 'TSRC' || tool === 'QSRC') return `${ELEMENT_INFO[tool].label}: Knoten anklicken · Esc = fertig`;
+  if (tool === 'select') return t('Auswahl: Klicken wählt · Ziehen verschiebt · Doppelklick benennt · Entf löscht · R dreht');
+  if (tool === 'pan') return t('Ansicht verschieben: Ziehen bewegt die Ansicht · Mausrad zoomt · Esc = Auswahl');
+  if (tool === 'node') return t('Knoten: Auf die Fläche klicken · Alt = ohne Einrasten · Esc = fertig');
+  if (tool === 'CAP' || tool === 'TSRC' || tool === 'QSRC') return t('{label}: Knoten anklicken · Esc = fertig', { label: tr(ELEMENT_INFO[tool].label) });
   const flow = tool === 'FLOW';
-  return connecting
-    ? `${ELEMENT_INFO[tool].short}: ${flow ? 'Austrittsknoten' : 'zweiten Knoten'} anklicken · Esc = abbrechen`
-    : `${ELEMENT_INFO[tool].short}: ${flow ? 'Eintrittsknoten' : 'ersten Knoten'} anklicken`;
+  const short = ELEMENT_INFO[tool].short;
+  if (connecting) return flow ? t('{short}: Austrittsknoten anklicken · Esc = abbrechen', { short }) : t('{short}: zweiten Knoten anklicken · Esc = abbrechen', { short });
+  return flow ? t('{short}: Eintrittsknoten anklicken', { short }) : t('{short}: ersten Knoten anklicken', { short });
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -93,8 +94,8 @@ export function App() {
   // Hinweise nach einigen Sekunden ausblenden
   useEffect(() => {
     if (!notice || notice.kind === 'error') return;
-    const t = setTimeout(() => useProjectStore.getState().setNotice(null), 4000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => useProjectStore.getState().setNotice(null), 4000);
+    return () => clearTimeout(timer);
   }, [notice]);
 
   return (
@@ -113,8 +114,8 @@ export function App() {
           className="right-resize"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Breite ändern"
-          title="Ziehen, um die Breite zu ändern · Doppelklick = Standardbreite"
+          aria-label={t('Breite ändern')}
+          title={t('Ziehen, um die Breite zu ändern · Doppelklick = Standardbreite')}
           onPointerDown={right.startResize}
           onDoubleClick={right.reset}
         />
@@ -126,14 +127,15 @@ export function App() {
       <footer className="statusbar">
         <span className="hint">{toolHint(tool, connectFrom !== null)}</span>
         <span>
-          {project.nodes.length} Knoten · {project.elements.length} {project.elements.length === 1 ? 'Bauteil' : 'Bauteile'}
+          {t('{n} Knoten', { n: project.nodes.length })} ·{' '}
+          {project.elements.length === 1 ? t('1 Bauteil') : t('{n} Bauteile', { n: project.elements.length })}
         </span>
         <span>Zoom {Math.round(zoom * 100)} %</span>
         {notice && (
           <span className={`notice ${notice.kind}`} role="status">
             {notice.text}
             {notice.kind === 'error' && (
-              <button type="button" onClick={() => useProjectStore.getState().setNotice(null)} aria-label="Meldung schließen">
+              <button type="button" onClick={() => useProjectStore.getState().setNotice(null)} aria-label={t('Meldung schließen')}>
                 ×
               </button>
             )}

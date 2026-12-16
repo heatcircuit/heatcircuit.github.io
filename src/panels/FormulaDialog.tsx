@@ -12,6 +12,7 @@ import { allMaterials, checkMaterial, loadCustomMaterials, saveCustomMaterials, 
 import { newId } from '../model/factory';
 import { useProjectStore } from '../store/projectStore';
 import { NumberInput } from '../ui/NumberInput';
+import { decimalSep, locale, t, tr } from '../i18n';
 
 type Inputs = Record<string, number | null>;
 
@@ -19,18 +20,18 @@ type Inputs = Record<string, number | null>;
 export function fmtSig(v: number): string {
   if (v === 0) return '0';
   const a = Math.abs(v);
-  if (a >= 1e6 || a < 1e-3) return v.toExponential(3).replace('.', ',').replace('e+', 'e');
-  return Number(v.toPrecision(4)).toLocaleString('de-DE', { maximumFractionDigits: 6 });
+  if (a >= 1e6 || a < 1e-3) return v.toExponential(3).replace('.', decimalSep()).replace('e+', 'e');
+  return Number(v.toPrecision(4)).toLocaleString(locale(), { maximumFractionDigits: 6 });
 }
 
 /** Schätzwerte für Temperaturen: letzte stationäre Lösung, sonst Anfangstemperaturen. */
 function nodeTemperatures(project: Project, el: CircuitElement): { a: number; b: number | undefined } {
   const sim = useProjectStore.getState().simulation;
-  const t = (id: string) => {
+  const temp = (id: string) => {
     if (sim?.kind === 'steady' && sim.result.temperatures.has(id)) return sim.result.temperatures.get(id)!;
     return project.nodes.find((n) => n.id === id)?.T0 ?? 20;
   };
-  return { a: t(el.a), b: isTwoTerminal(el) ? t(el.b) : undefined };
+  return { a: temp(el.a), b: isTwoTerminal(el) ? temp(el.b) : undefined };
 }
 
 function initialInputs(f: Formula, el: CircuitElement, project: Project, previous: Inputs): Inputs {
@@ -104,46 +105,46 @@ function MaterialPicker({ formula, inputs, setInputs }: { formula: Formula; inpu
   return (
     <div className="material-picker">
       <label>
-        <span>Material</span>
-        <select value={selected} onChange={(e) => pick(e.target.value)} aria-label="Material aus der Bibliothek">
-          <option value="">– aus Bibliothek wählen –</option>
-          <optgroup label="Bibliothek">
+        <span>{t('Material')}</span>
+        <select value={selected} onChange={(e) => pick(e.target.value)} aria-label={t('Material aus der Bibliothek')}>
+          <option value="">– {t('aus Bibliothek wählen')} –</option>
+          <optgroup label={t('Bibliothek')}>
             {materials
               .filter((m) => !m.custom)
               .map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name} (λ {fmtSig(m.lambda)}, ρ {fmtSig(m.rho)}, c {fmtSig(m.c)})
+                  {tr(m.name)} (λ {fmtSig(m.lambda)}, ρ {fmtSig(m.rho)}, c {fmtSig(m.c)})
                 </option>
               ))}
           </optgroup>
           {materials.some((m) => m.custom) && (
-            <optgroup label="Eigene Materialien">
+            <optgroup label={t('Eigene Materialien')}>
               {materials
                 .filter((m) => m.custom)
                 .map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name} (λ {fmtSig(m.lambda)}, ρ {fmtSig(m.rho)}, c {fmtSig(m.c)})
+                    {tr(m.name)} (λ {fmtSig(m.lambda)}, ρ {fmtSig(m.rho)}, c {fmtSig(m.c)})
                   </option>
                 ))}
             </optgroup>
           )}
         </select>
         {current?.custom && (
-          <button type="button" className="small" onClick={remove} title="Eigenes Material löschen">
-            Löschen
+          <button type="button" className="small" onClick={remove} title={t('Eigenes Material löschen')}>
+            {t('Löschen')}
           </button>
         )}
         {!adding && (
           <button type="button" className="small" onClick={startAdd}>
-            + Eigenes Material
+            + {t('Eigenes Material')}
           </button>
         )}
       </label>
       {adding && (
         <div className="material-new">
           <input
-            placeholder="Name"
-            aria-label="Name des Materials"
+            placeholder={t('Name')}
+            aria-label={t('Name des Materials')}
             value={draft.name}
             onChange={(e) => {
               setDraft({ ...draft, name: e.target.value });
@@ -158,13 +159,13 @@ function MaterialPicker({ formula, inputs, setInputs }: { formula: Formula; inpu
             </span>
           ))}
           <button type="button" className="small" onClick={save}>
-            Speichern
+            {t('Speichern')}
           </button>
           <button type="button" className="small" onClick={() => setAdding(false)}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           {error && <em className="prop-error">{error}</em>}
-          <span className="muted small">Einheiten: λ in W/(m·K), ρ in kg/m³, c in J/(kg·K). Gespeichert in diesem Browser.</span>
+          <span className="muted small">{t('Einheiten: λ in W/(m·K), ρ in kg/m³, c in J/(kg·K). Gespeichert in diesem Browser.')}</span>
         </div>
       )}
     </div>
@@ -205,8 +206,8 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
     setNotice({
       kind: 'info',
       text: nonlinear
-        ? `${el.name}: Strahlungsparameter übernommen (nichtlinear).`
-        : `${el.name} = ${fmtSig(result.value)} ${info.unit} übernommen.`,
+        ? t('{name}: Strahlungsparameter übernommen (nichtlinear).', { name: el.name })
+        : t('{name} = {value} {unit} übernommen.', { name: el.name, value: fmtSig(result.value), unit: info.unit }),
     });
     onClose();
   };
@@ -221,7 +222,7 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
   return (
     <>
       <div className="formula-layout">
-        <nav className="formula-list" aria-label="Formeln">
+        <nav className="formula-list" aria-label={t('Formeln')}>
           {formulas.map((f) => (
             <button
               key={f.id}
@@ -230,29 +231,28 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
               aria-pressed={f.id === formula.id}
               onClick={() => choose(f)}
             >
-              {f.label}
-              {el.formula?.kind === f.id && <span className="muted small"> · aktuell</span>}
+              {tr(f.label)}
+              {el.formula?.kind === f.id && <span className="muted small"> · {t('aktuell')}</span>}
             </button>
           ))}
         </nav>
         <div className="formula-main">
-          <p className="formula-text">{formula.text}</p>
+          <p className="formula-text">{tr(formula.text)}</p>
           {formula.inputs.some((i) => i.nodeTemperature) && !el.formula && (
             <p className="muted small">
-              Temperaturen vorbelegt aus{' '}
               {temperatureSource === 'steady'
-                ? 'der letzten stationären Lösung.'
-                : 'den Anfangstemperaturen der Knoten. Tipp: Zuerst stationär rechnen, dann werden die berechneten Temperaturen vorgeschlagen.'}
+                ? t('Temperaturen vorbelegt aus der letzten stationären Lösung.')
+                : t('Temperaturen vorbelegt aus den Anfangstemperaturen der Knoten. Tipp: Zuerst stationär rechnen, dann werden die berechneten Temperaturen vorgeschlagen.')}
             </p>
           )}
           {formula.options?.map((o) => (
             <label className="formula-row" key={o.key}>
               <span className="sym" />
-              <span>{o.label}</span>
+              <span>{tr(o.label)}</span>
               <select value={options[o.key]} onChange={(e) => setOptions({ ...options, [o.key]: e.target.value })}>
                 {o.choices.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.label}
+                    {tr(c.label)}
                   </option>
                 ))}
               </select>
@@ -262,10 +262,10 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
           {formula.inputs.map((i) => (
             <label className="formula-row" key={`${formula.id}.${i.key}`}>
               <span className="sym">{i.symbol}</span>
-              <span>{i.label}</span>
+              <span>{tr(i.label)}</span>
               <span className="prop-value">
                 <NumberInput
-                  ariaLabel={`${i.symbol} ${i.label}`}
+                  ariaLabel={`${i.symbol} ${tr(i.label)}`}
                   value={inputs[i.key]}
                   onChange={(v) => setInputs({ ...inputs, [i.key]: v })}
                 />
@@ -283,7 +283,7 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
                     <tbody>
                       {result.steps.map((s) => (
                         <tr key={s.label}>
-                          <td>{s.label}</td>
+                          <td>{tr(s.label)}</td>
                           <td className="num">{fmtSig(s.value)}</td>
                           <td className="unit">{s.unit}</td>
                         </tr>
@@ -294,7 +294,7 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
                 <p className="formula-value">
                   {info.quantity} = <b>{fmtSig(result.value)}</b> {info.unit}
                 </p>
-                {[...result.warnings, ...(fluidNote ? [fluidNote] : [])].map((w) => (
+                {[...result.warnings, ...(fluidNote ? [tr(fluidNote)] : [])].map((w) => (
                   <p key={w} className="formula-warning">
                     ⚠ {w}
                   </p>
@@ -302,26 +302,25 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
               </>
             )}
           </div>
-          {timeDependent && <p className="formula-warning">Das Bauteil hat einen Zeitverlauf – beim Übernehmen wird daraus ein konstanter Wert.</p>}
+          {timeDependent && <p className="formula-warning">{t('Das Bauteil hat einen Zeitverlauf – beim Übernehmen wird daraus ein konstanter Wert.')}</p>}
           {formula.radiation && (
             <p className="muted small">
-              „Linear übernehmen“ setzt einen festen Widerstand für die geschätzten Temperaturen. „Nichtlinear übernehmen“ rechnet in
-              der Simulation exakt mit T⁴ (die Temperaturen hier dienen dann nur der Vorschau).
+              {t('„Linear übernehmen“ setzt einen festen Widerstand für die geschätzten Temperaturen. „Nichtlinear übernehmen“ rechnet in der Simulation exakt mit T⁴ (die Temperaturen hier dienen dann nur der Vorschau).')}
             </p>
           )}
         </div>
       </div>
       <footer className="dialog-actions">
         <button type="button" onClick={onClose}>
-          Abbrechen
+          {t('Abbrechen')}
         </button>
         {formula.radiation && (
           <button type="button" disabled={!ok} onClick={() => apply(true)}>
-            Nichtlinear übernehmen
+            {t('Nichtlinear übernehmen')}
           </button>
         )}
-        <button type="button" className="primary" disabled={!ok} onClick={() => apply(false)} title="Strg+Enter">
-          {formula.radiation ? 'Linear übernehmen' : 'Übernehmen'}
+        <button type="button" className="primary" disabled={!ok} onClick={() => apply(false)} title={t('Strg+Enter')}>
+          {formula.radiation ? t('Linear übernehmen') : t('Übernehmen')}
         </button>
       </footer>
     </>
@@ -394,9 +393,9 @@ export function FormulaDialog() {
       >
         <header>
           <h2 id="formula-title">
-            ƒx Formelrechner · <span className="badge-inline">{ELEMENT_INFO[el.type].label}</span> {el.name}
+            ƒx {t('Formelrechner')} · <span className="badge-inline">{tr(ELEMENT_INFO[el.type].label)}</span> {el.name}
           </h2>
-          <button type="button" className="dialog-close" onClick={close} aria-label="Schließen">
+          <button type="button" className="dialog-close" onClick={close} aria-label={t('Schließen')}>
             ×
           </button>
         </header>

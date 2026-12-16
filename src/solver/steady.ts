@@ -6,6 +6,7 @@
 import type { Project } from '../model/types';
 import { luDecompose, luSolve, SingularMatrixError, type Matrix } from './linalg';
 import { assemble, buildNetwork, KELVIN, setTime, SIGMA, type Network, type SimIssue } from './network';
+import { t } from '../i18n';
 
 export interface SteadyOptions {
   maxIterations?: number;
@@ -58,7 +59,7 @@ export function singularIssue(net: Network, err: SingularMatrixError): SimIssue 
   const name = net.nodeNames.get(net.unknowns[err.index]) ?? '?';
   return {
     severity: 'error',
-    message: `Gleichungssystem nicht lösbar – die Temperatur von Knoten „${name}“ ist nicht bestimmt. Häufige Ursache: Knoten hängt nur am Eintritt eines Fluidstroms.`,
+    message: t('Gleichungssystem nicht lösbar – die Temperatur von Knoten „{name}“ ist nicht bestimmt. Häufige Ursache: Knoten hängt nur am Eintritt eines Fluidstroms.', { name }),
     ref: net.unknowns[err.index],
   };
 }
@@ -104,7 +105,7 @@ export function solveSteady(project: Project, options: SteadyOptions = {}): Stea
     setTime(net, time);
     issues.push({
       severity: 'warning',
-      message: `Zeitabhängige Werte: stationär mit dem Wert bei t = ${time} s gerechnet.`,
+      message: t('Zeitabhängige Werte: stationär mit dem Wert bei t = {time} s gerechnet.', { time }),
     });
   }
 
@@ -121,7 +122,7 @@ export function solveSteady(project: Project, options: SteadyOptions = {}): Stea
     if (!r.converged) {
       issues.push({
         severity: 'warning',
-        message: `Strahlungsiteration nach ${maxIter} Schritten nicht vollständig konvergiert (Änderung ${r.maxDelta.toExponential(1)} K).`,
+        message: t('Strahlungsiteration nach {n} Schritten nicht vollständig konvergiert (Änderung {delta} K).', { n: maxIter, delta: r.maxDelta.toExponential(1) }),
       });
     }
   } catch (err) {

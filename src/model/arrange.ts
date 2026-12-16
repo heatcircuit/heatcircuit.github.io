@@ -2,6 +2,7 @@
  * Ausrichten und Verteilen mehrerer Objekte (Knoten und Bauteile).
  * Grundlage ist der Mittelpunkt (x, y) jedes Objekts.
  */
+import { tk } from '../i18n';
 import type { Project } from './types';
 
 export type AlignMode = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';
@@ -52,10 +53,10 @@ export function distributeItems(draft: Project, ids: Iterable<string>, mode: Dis
 }
 
 export const ALIGN_LABELS: Record<AlignMode, string> = {
-  left: 'Links ausrichten',
-  hcenter: 'Horizontal mittig ausrichten',
-  right: 'Rechts ausrichten',
-  top: 'Oben ausrichten',
-  vcenter: 'Vertikal mittig ausrichten',
-  bottom: 'Unten ausrichten',
+  left: tk('Links ausrichten'),
+  hcenter: tk('Horizontal mittig ausrichten'),
+  right: tk('Rechts ausrichten'),
+  top: tk('Oben ausrichten'),
+  vcenter: tk('Vertikal mittig ausrichten'),
+  bottom: tk('Unten ausrichten'),
 };

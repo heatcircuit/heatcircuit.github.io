@@ -8,6 +8,7 @@ import {
 } from './types';
 
 import { defaultFitting } from './fitting';
+import { t } from '../i18n';
 
 let counter = 0;
 
@@ -22,7 +23,7 @@ export function defaultSimulation(): SimulationSettings {
   return { mode: 'steady', tEnd: 3600, dt: 10, method: 'implicit_euler', initial: 'T0' };
 }
 
-export function createEmptyProject(title = 'Neues Projekt', now = new Date()): Project {
+export function createEmptyProject(title = t('Neues Projekt'), now = new Date()): Project {
   const iso = now.toISOString();
   return {
     format: FILE_FORMAT,

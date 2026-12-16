@@ -1,5 +1,6 @@
 import { checkProfile } from './timeFunctions';
 import { ELEMENT_INFO, isTwoTerminal, type Profile, type Project } from './types';
+import { t } from '../i18n';
 
 function profileExtremes(p: Profile): number[] {
   if (p.kind === 'step') return [p.before, p.after];
@@ -18,9 +19,9 @@ const NAME_PATTERN = /^[\p{L}\p{N}_\-.]+$/u;
 
 /** Prüft, ob ein Name gültig ist. Gibt eine Fehlermeldung oder null zurück. */
 export function checkName(name: string): string | null {
-  if (name.trim() === '') return 'Name darf nicht leer sein';
-  if (!NAME_PATTERN.test(name)) return 'Nur Buchstaben, Ziffern, _ - . erlaubt (keine Leerzeichen)';
-  if (name.length > 40) return 'Name ist zu lang (max. 40 Zeichen)';
+  if (name.trim() === '') return t('Name darf nicht leer sein');
+  if (!NAME_PATTERN.test(name)) return t('Nur Buchstaben, Ziffern, _ - . erlaubt (keine Leerzeichen)');
+  if (name.length > 40) return t('Name ist zu lang (max. 40 Zeichen)');
   return null;
 }
 
@@ -41,9 +42,9 @@ export function validateProject(project: Project): Issue[] {
   ];
   for (const { id, name } of all) {
     const nameError = checkName(name);
-    if (nameError) issues.push({ severity: 'error', message: `„${name}“: ${nameError}`, ref: id });
+    if (nameError) issues.push({ severity: 'error', message: t('„{name}“: {error}', { name, error: nameError }), ref: id });
     if (seen.has(name)) {
-      issues.push({ severity: 'error', message: `Name „${name}“ ist doppelt vergeben`, ref: id });
+      issues.push({ severity: 'error', message: t('Name „{name}“ ist doppelt vergeben', { name }), ref: id });
     } else {
       seen.set(name, id);
     }
@@ -55,15 +56,15 @@ export function validateProject(project: Project): Issue[] {
   for (const e of project.elements) {
     const info = ELEMENT_INFO[e.type];
     if (!nodeIds.has(e.a)) {
-      issues.push({ severity: 'error', message: `${e.name}: Anschluss verweist auf unbekannten Knoten`, ref: e.id });
+      issues.push({ severity: 'error', message: t('{name}: Anschluss verweist auf unbekannten Knoten', { name: e.name }), ref: e.id });
     }
     connected.add(e.a);
     if (isTwoTerminal(e)) {
       if (!nodeIds.has(e.b)) {
-        issues.push({ severity: 'error', message: `${e.name}: Anschluss verweist auf unbekannten Knoten`, ref: e.id });
+        issues.push({ severity: 'error', message: t('{name}: Anschluss verweist auf unbekannten Knoten', { name: e.name }), ref: e.id });
       }
       if (e.a === e.b) {
-        issues.push({ severity: 'error', message: `${e.name}: beide Anschlüsse am selben Knoten`, ref: e.id });
+        issues.push({ severity: 'error', message: t('{name}: beide Anschlüsse am selben Knoten', { name: e.name }), ref: e.id });
       }
       connected.add(e.b);
     }
@@ -73,13 +74,13 @@ export function validateProject(project: Project): Issue[] {
       const err = checkProfile(e.profile);
       if (err) issues.push({ severity: 'error', message: `${e.name}: ${err}`, ref: e.id });
       if (e.type === 'FLOW' && Math.min(...profileExtremes(e.profile)) <= 0) {
-        issues.push({ severity: 'error', message: `${e.name}: Fluidstrom muss immer größer als 0 sein`, ref: e.id });
+        issues.push({ severity: 'error', message: t('{name}: Fluidstrom muss immer größer als 0 sein', { name: e.name }), ref: e.id });
       }
       continue;
     }
     if (e.series) {
       if (!seriesIds.has(e.series)) {
-        issues.push({ severity: 'error', message: `${e.name}: Zeitreihe nicht gefunden`, ref: e.id });
+        issues.push({ severity: 'error', message: t('{name}: Zeitreihe nicht gefunden', { name: e.name }), ref: e.id });
       }
       continue;
     }
@@ -88,17 +89,17 @@ export function validateProject(project: Project): Issue[] {
     if (radNonlinear) {
       const r = e.rad!;
       if (r.epsilon1 === undefined || r.area1 === undefined) {
-        issues.push({ severity: 'warning', message: `${e.name}: Strahlungsparameter (ε, A) fehlen`, ref: e.id });
+        issues.push({ severity: 'warning', message: t('{name}: Strahlungsparameter (ε, A) fehlen', { name: e.name }), ref: e.id });
       }
       continue;
     }
 
     if (e.value === null) {
-      issues.push({ severity: 'warning', message: `${e.name}: Wert ${info.quantity} fehlt`, ref: e.id });
+      issues.push({ severity: 'warning', message: t('{name}: Wert {quantity} fehlt', { name: e.name, quantity: info.quantity }), ref: e.id });
     } else if (!Number.isFinite(e.value)) {
-      issues.push({ severity: 'error', message: `${e.name}: Wert ist keine gültige Zahl`, ref: e.id });
+      issues.push({ severity: 'error', message: t('{name}: Wert ist keine gültige Zahl', { name: e.name }), ref: e.id });
     } else if (e.type !== 'TSRC' && e.type !== 'QSRC' && e.value <= 0) {
-      issues.push({ severity: 'error', message: `${e.name}: ${info.quantity} muss größer als 0 sein`, ref: e.id });
+      issues.push({ severity: 'error', message: t('{name}: {quantity} muss größer als 0 sein', { name: e.name, quantity: info.quantity }), ref: e.id });
     }
   }
 
@@ -107,7 +108,7 @@ export function validateProject(project: Project): Issue[] {
       const name = project.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
       issues.push({
         severity: 'error',
-        message: `Knoten „${name}“ hat ${count} Temperaturquellen – nur eine ist erlaubt`,
+        message: t('Knoten „{name}“ hat {n} Temperaturquellen – nur eine ist erlaubt', { name, n: count }),
         ref: nodeId,
       });
     }
@@ -115,7 +116,7 @@ export function validateProject(project: Project): Issue[] {
 
   for (const n of project.nodes) {
     if (!connected.has(n.id)) {
-      issues.push({ severity: 'warning', message: `Knoten „${n.name}“ ist nicht verbunden`, ref: n.id });
+      issues.push({ severity: 'warning', message: t('Knoten „{name}“ ist nicht verbunden', { name: n.name }), ref: n.id });
     }
   }
 

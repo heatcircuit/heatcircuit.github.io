@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EXAMPLES } from '../model/examples';
 import { loadSample } from '../store/fileActions';
+import { t, tr } from '../i18n';
 
 export function ExamplesMenu() {
   const [open, setOpen] = useState(false);
@@ -28,8 +29,8 @@ export function ExamplesMenu() {
 
   return (
     <div className="menu-dropdown" ref={ref}>
-      <button type="button" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title="Beispielprojekt laden">
-        Beispiele ▾
+      <button type="button" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title={t('Beispielprojekt laden')}>
+        {t('Beispiele')} ▾
       </button>
       {open && (
         <div className="menu-popup" role="menu">
@@ -43,8 +44,8 @@ export function ExamplesMenu() {
                 loadSample(ex.id);
               }}
             >
-              <strong>{ex.title}</strong>
-              <span>{ex.description}</span>
+              <strong>{tr(ex.title)}</strong>
+              <span>{tr(ex.description)}</span>
             </button>
           ))}
         </div>

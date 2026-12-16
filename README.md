@@ -1,3 +1,4 @@
+| Sprache | Oben rechts DE / EN (wird im Browser gemerkt; beim ersten Besuch nach Browsersprache) |
 | Zoom | Mausrad, Touchpad auseinanderziehen, Knöpfe unten rechts, ⤢ = alles anzeigen || Ansicht verschieben | Werkzeug „Ansicht“ (H), rechte oder mittlere Maustaste ziehen, Leertaste + Ziehen, Pfeiltasten, Touchpad mit zwei Fingern, Umschalt + Mausrad (waagerecht) |# HeatCircuit
 
 Webanwendung zum grafischen Modellieren und Simulieren thermischer Widerstandsnetzwerke (RC-Ersatzschaltbilder): Knoten und Bauteile zeichnen, Werte eingeben, stationär oder dynamisch simulieren und Parameter an Messdaten fitten.

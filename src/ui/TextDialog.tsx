@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '../i18n';
 
 export function TextDialog({
   title,
@@ -47,7 +48,7 @@ export function TextDialog({
       >
         <header className="legal-head">
           <h2>{title}</h2>
-          <button type="button" className="dialog-close" onClick={onClose} aria-label="Schließen">
+          <button type="button" className="dialog-close" onClick={onClose} aria-label={t('Schließen')}>
             ×
           </button>
         </header>

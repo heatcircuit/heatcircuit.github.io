@@ -19,6 +19,7 @@ import { parseMeasurements, TIME_FACTORS, type TimeUnitId } from '../model/measu
 import { ELEMENT_INFO, type Project } from '../model/types';
 import { formatDuration } from '../solver/exportCsv';
 import { applyFit, cancelFit, startFit } from '../store/fitActions';
+import { fmtInt, lang, locale, t } from '../i18n';
 import { useProjectStore } from '../store/projectStore';
 import { formatNumber } from '../ui/format';
 import { NumberInput } from '../ui/NumberInput';
@@ -30,7 +31,10 @@ function commitFitting(mutate: (f: FittingConfig, d: Project) => void) {
   useProjectStore.getState().commit((d) => mutate(d.fitting, d));
 }
 
-const fmt = (v: number, digits = 3) => v.toLocaleString('de-DE', { maximumSignificantDigits: digits });
+const fmt = (v: number, digits = 3) => v.toLocaleString(locale(), { maximumSignificantDigits: digits });
+
+/** Beispiel-Messdaten passend zum Flachkollektor (Spaltennamen in der jeweiligen Sprache) */
+const sampleFile = () => (lang() === 'en' ? 'sample-measurements.csv' : 'beispiel-messdaten.csv');
 
 /** Spalten automatisch Knoten zuordnen, wenn der Name passt. */
 function guessMapping(project: Project, data: MeasuredData): Record<string, ColumnMapping> {
@@ -48,18 +52,19 @@ function DataSection({ cfg }: { cfg: FittingConfig }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [unit, setUnit] = useState<TimeUnitId>('s');
   const [paste, setPaste] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // info = nur Hinweis (z. B. übersprungene Zeilen), kein Fehler
+  const [error, setError] = useState<{ text: string; info?: boolean } | null>(null);
   const [last, setLast] = useState<{ text: string; name: string } | null>(null);
 
   const load = (text: string, name: string, u = unit) => {
     const r = parseMeasurements(text, u, name);
     if ('error' in r) {
-      setError(r.error);
+      setError({ text: r.error });
       return;
     }
-    setError(r.skipped ? `${r.skipped} Zeile${r.skipped === 1 ? '' : 'n'} ohne lesbare Zeit übersprungen.` : null);
+    setError(r.skipped ? { text: t('{n} Zeile(n) ohne lesbare Zeit übersprungen.', { n: r.skipped }), info: true } : null);
     setLast({ text, name });
-    track('messdaten', { zeilen: r.data.t.length > 5000 ? '>5000' : r.data.t.length > 500 ? '501-5000' : '<=500', beispiel: name === 'beispiel-messdaten.csv' });
+    track('messdaten', { zeilen: r.data.t.length > 5000 ? '>5000' : r.data.t.length > 500 ? '501-5000' : '<=500', beispiel: name === sampleFile() });
     setPaste(null);
     commitFitting((f, d) => {
       f.data = r.data;
@@ -71,7 +76,7 @@ function DataSection({ cfg }: { cfg: FittingConfig }) {
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     if (/\.xlsx?$/i.test(file.name)) {
-      setError('Excel-Dateien bitte in Excel als „CSV (Trennzeichen-getrennt)“ speichern und diese Datei laden.');
+      setError({ text: t('Excel-Dateien bitte in Excel als „CSV (Trennzeichen-getrennt)“ speichern und diese Datei laden.') });
       return;
     }
     load(await file.text(), file.name);
@@ -80,32 +85,32 @@ function DataSection({ cfg }: { cfg: FittingConfig }) {
   const data = cfg.data;
   return (
     <section className="fit-section">
-      <h4>1 · Messdaten</h4>
+      <h4>1 · {t('Messdaten')}</h4>
       <div className="fit-row">
         <button type="button" onClick={() => fileRef.current?.click()}>
-          Datei laden…
+          {t('Datei laden…')}
         </button>
         <button type="button" onClick={() => setPaste(paste === null ? '' : null)} aria-pressed={paste !== null}>
-          Einfügen
+          {t('Einfügen')}
         </button>
         <button
           type="button"
-          title="Synthetische Messung zum Beispiel „Flachkollektor“ (Zeit in min, mit Rauschen)"
+          title={t('Synthetische Messung zum Beispiel „Flachkollektor“ (Zeit in min, mit Rauschen)')}
           onClick={async () => {
             try {
-              const res = await fetch(`${import.meta.env.BASE_URL}beispiel-messdaten.csv`);
+              const res = await fetch(`${import.meta.env.BASE_URL}${sampleFile()}`);
               if (!res.ok) throw new Error(String(res.status));
               setUnit('min');
-              load(await res.text(), 'beispiel-messdaten.csv', 'min');
+              load(await res.text(), sampleFile(), 'min');
             } catch {
-              setError('Beispieldaten konnten nicht geladen werden.');
+              setError({ text: t('Beispieldaten konnten nicht geladen werden.') });
             }
           }}
         >
-          Beispieldaten
+          {t('Beispieldaten')}
         </button>
-        <label className="inline" title="Einheit der Zeitspalte, wenn sie Zahlen enthält (Datum/Uhrzeit wird erkannt)">
-          Zeit in
+        <label className="inline" title={t('Einheit der Zeitspalte, wenn sie Zahlen enthält (Datum/Uhrzeit wird erkannt)')}>
+          {t('Zeit in')}
           <select
             value={unit}
             onChange={(e) => {
@@ -131,7 +136,7 @@ function DataSection({ cfg }: { cfg: FittingConfig }) {
               });
             }}
           >
-            Entfernen
+            {t('Entfernen')}
           </button>
         )}
         <input
@@ -150,24 +155,28 @@ function DataSection({ cfg }: { cfg: FittingConfig }) {
           <textarea
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
-            placeholder={'Zeit;T_Absorber;T_Glas\n0;20,1;19,8\n300;24,5;21,0\n…'}
+            placeholder={t('Zeit;T_Absorber;T_Glas\n0;20,1;19,8\n300;24,5;21,0\n…')}
             rows={4}
-            aria-label="Messdaten einfügen"
+            aria-label={t('Messdaten einfügen')}
           />
-          <button type="button" disabled={!paste.trim()} onClick={() => load(paste, 'Eingefügte Daten')}>
-            Übernehmen
+          <button type="button" disabled={!paste.trim()} onClick={() => load(paste, t('Eingefügte Daten'))}>
+            {t('Übernehmen')}
           </button>
         </div>
       )}
-      {error && <p className={data && !error.includes('übersprungen') ? 'sim-failed' : 'muted small'}>{error}</p>}
+      {error && <p className={data && !error.info ? 'sim-failed' : 'muted small'}>{error.text}</p>}
       {data ? (
         <p className="small">
-          <strong>{data.name}</strong>: {data.t.length.toLocaleString('de-DE')} Zeitpunkte über {formatDuration(data.t[data.t.length - 1])},{' '}
-          {data.columns.length} Messspalte{data.columns.length === 1 ? '' : 'n'}
+          <strong>{data.name}</strong>:{' '}
+          {t('{n} Zeitpunkte über {time}, {k} Messspalte(n)', {
+            n: fmtInt(data.t.length),
+            time: formatDuration(data.t[data.t.length - 1]),
+            k: data.columns.length,
+          })}
         </p>
       ) : (
         <p className="muted small">
-          Textdatei/CSV: erste Spalte Zeit (Zahl oder Datum/Uhrzeit), weitere Spalten Messwerte. Trennzeichen und Dezimalkomma werden erkannt.
+          {t('Textdatei/CSV: erste Spalte Zeit (Zahl oder Datum/Uhrzeit), weitere Spalten Messwerte. Trennzeichen und Dezimalkomma werden erkannt.')}
         </p>
       )}
     </section>
@@ -205,13 +214,13 @@ function MappingSection({ cfg, project }: { cfg: FittingConfig; project: Project
   };
   return (
     <section className="fit-section">
-      <h4>2 · Zuordnung</h4>
+      <h4>2 · {t('Zuordnung')}</h4>
       <table className="fit-table">
         <thead>
           <tr>
-            <th>Messspalte</th>
-            <th className="num">Bereich</th>
-            <th>vergleichen mit / Eingang für</th>
+            <th>{t('Messspalte')}</th>
+            <th className="num">{t('Bereich')}</th>
+            <th>{t('vergleichen mit / Eingang für')}</th>
           </tr>
         </thead>
         <tbody>
@@ -226,9 +235,9 @@ function MappingSection({ cfg, project }: { cfg: FittingConfig; project: Project
                   {fmt(Math.min(...vals))} … {fmt(Math.max(...vals))}
                 </td>
                 <td>
-                  <select value={m && valid ? `${m.kind}:${m.id}` : ''} onChange={(e) => change(c.name, e.target.value)} aria-label={`Zuordnung ${c.name}`}>
-                    <option value="">– nicht verwenden –</option>
-                    <optgroup label="Vergleichen mit Knoten (Temperatur)">
+                  <select value={m && valid ? `${m.kind}:${m.id}` : ''} onChange={(e) => change(c.name, e.target.value)} aria-label={t('Zuordnung {name}', { name: c.name })}>
+                    <option value="">– {t('nicht verwenden')} –</option>
+                    <optgroup label={t('Vergleichen mit Knoten (Temperatur)')}>
                       {project.nodes.map((n) => (
                         <option key={n.id} value={`node:${n.id}`}>
                           Knoten {n.name}
@@ -236,10 +245,10 @@ function MappingSection({ cfg, project }: { cfg: FittingConfig; project: Project
                       ))}
                     </optgroup>
                     {sources.length > 0 && (
-                      <optgroup label="Als Eingang (Zeitverlauf der Quelle)">
+                      <optgroup label={t('Als Eingang (Zeitverlauf der Quelle)')}>
                         {sources.map((s) => (
                           <option key={s.id} value={`input:${s.id}`}>
-                            {s.type === 'TSRC' ? 'Temperatur' : 'Wärmestrom'} {s.name}
+                            {s.type === 'TSRC' ? t('Temperatur') : t('Wärmestrom')} {s.name}
                           </option>
                         ))}
                       </optgroup>
@@ -261,13 +270,13 @@ function ParamSection({ project, disabled }: { project: Project; disabled: boole
   if (candidates.length === 0) return null;
   return (
     <section className="fit-section">
-      <h4>3 · Anzupassende Werte</h4>
+      <h4>3 · {t('Anzupassende Werte')}</h4>
       <table className="fit-table">
         <thead>
           <tr>
             <th />
-            <th>Bauteil</th>
-            <th className="num">Startwert</th>
+            <th>{t('Bauteil')}</th>
+            <th className="num">{t('Startwert')}</th>
             <th className="num">min</th>
             <th className="num">max</th>
             <th />
@@ -288,7 +297,7 @@ function ParamSection({ project, disabled }: { project: Project; disabled: boole
                     checked={on}
                     disabled={!!blocker || disabled}
                     onChange={(ev) => edit(e.id, { enabled: ev.target.checked })}
-                    aria-label={`${e.name} anpassen`}
+                    aria-label={t('{name} anpassen', { name: e.name })}
                   />
                 </td>
                 <td>
@@ -301,10 +310,10 @@ function ParamSection({ project, disabled }: { project: Project; disabled: boole
                 {on ? (
                   <>
                     <td className="num">
-                      <NumberInput ariaLabel={`${e.name} Untergrenze`} value={e.fit?.min} placeholder={formatNumber(d.min)} onChange={(v) => edit(e.id, { min: v ?? undefined })} />
+                      <NumberInput ariaLabel={t('{name} Untergrenze', { name: e.name })} value={e.fit?.min} placeholder={formatNumber(d.min)} onChange={(v) => edit(e.id, { min: v ?? undefined })} />
                     </td>
                     <td className="num">
-                      <NumberInput ariaLabel={`${e.name} Obergrenze`} value={e.fit?.max} placeholder={formatNumber(d.max)} onChange={(v) => edit(e.id, { max: v ?? undefined })} />
+                      <NumberInput ariaLabel={t('{name} Obergrenze', { name: e.name })} value={e.fit?.max} placeholder={formatNumber(d.max)} onChange={(v) => edit(e.id, { max: v ?? undefined })} />
                     </td>
                     <td className="sim-failed small">{err}</td>
                   </>
@@ -316,7 +325,7 @@ function ParamSection({ project, disabled }: { project: Project; disabled: boole
           })}
         </tbody>
       </table>
-      <p className="muted small">Leere Grenzen = Startwert ÷ 10 … × 10 (Temperaturen/Wärmeströme: ± Betrag, mind. ± 10).</p>
+      <p className="muted small">{t('Leere Grenzen = Startwert ÷ 10 … × 10 (Temperaturen/Wärmeströme: ± Betrag, mind. ± 10).')}</p>
     </section>
   );
 }
@@ -326,19 +335,19 @@ function WindowSection({ cfg }: { cfg: FittingConfig }) {
   const tMax = cfg.data.t[cfg.data.t.length - 1];
   return (
     <section className="fit-section">
-      <h4>4 · Auswertezeitraum</h4>
+      <h4>4 · {t('Auswertezeitraum')}</h4>
       <div className="fit-row">
         <label className="inline">
-          von
-          <NumberInput ariaLabel="Auswertung ab (s)" value={cfg.tFrom} placeholder="0" onChange={(v) => commitFitting((f) => void (f.tFrom = v))} />
+          {t('von')}
+          <NumberInput ariaLabel={t('Auswertung ab (s)')} value={cfg.tFrom} placeholder="0" onChange={(v) => commitFitting((f) => void (f.tFrom = v))} />
           s
         </label>
         <label className="inline">
-          bis
-          <NumberInput ariaLabel="Auswertung bis (s)" value={cfg.tTo} placeholder={formatNumber(tMax)} onChange={(v) => commitFitting((f) => void (f.tTo = v))} />
+          {t('bis')}
+          <NumberInput ariaLabel={t('Auswertung bis (s)')} value={cfg.tTo} placeholder={formatNumber(tMax)} onChange={(v) => commitFitting((f) => void (f.tTo = v))} />
           s
         </label>
-        <span className="muted small">z. B. die Einschwingphase am Anfang ausschließen. Simuliert wird immer ab t = 0.</span>
+        <span className="muted small">{t('z. B. die Einschwingphase am Anfang ausschließen. Simuliert wird immer ab t = 0.')}</span>
       </div>
     </section>
   );
@@ -348,8 +357,8 @@ function ResultView({ result, project }: { result: FitResult | FitFailure; proje
   const [target, setTarget] = useState(0);
   const chart = useMemo(() => {
     if (!result.ok) return null;
-    const all = [...new Set(result.targets.flatMap((t) => t.t))].sort((a, b) => a - b);
-    const index = new Map(all.map((t, i) => [t, i]));
+    const all = [...new Set(result.targets.flatMap((tg) => tg.t))].sort((a, b) => a - b);
+    const index = new Map(all.map((time, i) => [time, i]));
     const shown = [Math.min(target, result.targets.length - 1)];
     const curves: Curve[] = [];
     for (const j of shown) {
@@ -358,12 +367,12 @@ function ResultView({ result, project }: { result: FitResult | FitFailure; proje
       const [color, fitted] = SERIES_COLORS;
       const spread = (vals: number[]) => {
         const out = new Array<number | null>(all.length).fill(null);
-        tg.t.forEach((t, i) => (out[index.get(t)!] = vals[i]));
+        tg.t.forEach((time, i) => (out[index.get(time)!] = vals[i]));
         return out;
       };
-      curves.push({ id: `m${j}`, label: `${tg.label} gemessen`, color, values: spread(tg.v), points: true });
-      curves.push({ id: `s${j}`, label: 'Start', color: '#8a8a8a', values: spread(result.simStart[j]), dash: [5, 4], width: 1.5 });
-      curves.push({ id: `e${j}`, label: 'angepasst', color: fitted, values: spread(result.simEnd[j]) });
+      curves.push({ id: `m${j}`, label: t('{name} gemessen', { name: tg.label }), color, values: spread(tg.v), points: true });
+      curves.push({ id: `s${j}`, label: t('Start'), color: '#8a8a8a', values: spread(result.simStart[j]), dash: [5, 4], width: 1.5 });
+      curves.push({ id: `e${j}`, label: t('angepasst'), color: fitted, values: spread(result.simEnd[j]) });
     }
     return { times: Float64Array.from(all), curves, unit: timeUnitFor(all[all.length - 1] ?? 1) };
   }, [result, target]);
@@ -373,16 +382,17 @@ function ResultView({ result, project }: { result: FitResult | FitFailure; proje
   return (
     <div className="fit-result">
       <p>
-        RMSE <strong>{fmt(result.rmseStart)} K → {fmt(result.rmse)} K</strong> · {result.iterations} Iteration{result.iterations === 1 ? '' : 'en'},{' '}
-        {result.evaluations} Simulationen · {result.converged ? 'konvergiert' : 'nicht konvergiert'}
+        RMSE <strong>{fmt(result.rmseStart)} K → {fmt(result.rmse)} K</strong> ·{' '}
+        {t('{n} Iteration(en), {k} Simulationen', { n: result.iterations, k: result.evaluations })} ·{' '}
+        {result.converged ? t('konvergiert') : t('nicht konvergiert')}
       </p>
       <div className="results-grid">
         <table>
           <thead>
             <tr>
               <th>Parameter</th>
-              <th className="num">Start</th>
-              <th className="num">angepasst</th>
+              <th className="num">{t('Start')}</th>
+              <th className="num">{t('angepasst')}</th>
               <th className="num">± σ</th>
             </tr>
           </thead>
@@ -393,7 +403,7 @@ function ResultView({ result, project }: { result: FitResult | FitFailure; proje
                 <td className="num">{formatNumber(p.start)}</td>
                 <td className="num">
                   <strong>{formatNumber(Number(result.values[i].toPrecision(6)))}</strong> {p.unit}
-                  {result.atBound[i] && <span className="bound-flag" title="liegt an einer Grenze"> ⚠</span>}
+                  {result.atBound[i] && <span className="bound-flag" title={t('liegt an einer Grenze')}> ⚠</span>}
                 </td>
                 <td className="num">
                   {result.sigma[i] === null
@@ -407,14 +417,14 @@ function ResultView({ result, project }: { result: FitResult | FitFailure; proje
         <table>
           <thead>
             <tr>
-              <th>Messgröße</th>
+              <th>{t('Messgröße')}</th>
               <th className="num">RMSE</th>
             </tr>
           </thead>
           <tbody>
-            {result.targets.map((t, j) => (
-              <tr key={t.label} className={`pick${j === Math.min(target, result.targets.length - 1) ? ' selected' : ''}`} onClick={() => setTarget(j)} title="Im Diagramm zeigen">
-                <td>{t.label}</td>
+            {result.targets.map((tg, j) => (
+              <tr key={tg.label} className={`pick${j === Math.min(target, result.targets.length - 1) ? ' selected' : ''}`} onClick={() => setTarget(j)} title={t('Im Diagramm zeigen')}>
+                <td>{tg.label}</td>
                 <td className="num">{fmt(result.rmseByTarget[j])} K</td>
               </tr>
             ))}
@@ -430,15 +440,15 @@ function ResultView({ result, project }: { result: FitResult | FitFailure; proje
           ))}
         </ul>
       )}
-      {chart && <TimeChart times={chart.times} curves={chart.curves} yLabel="Temperatur in °C" unit={chart.unit} marker={-1} onPick={() => {}} height={200} />}
+      {chart && <TimeChart times={chart.times} curves={chart.curves} yLabel={t('Temperatur in °C')} unit={chart.unit} marker={-1} onPick={() => {}} height={200} />}
       <div className="fit-row">
-        <button type="button" className="primary" onClick={() => applyFit(result)} disabled={stale} title={stale ? 'Werte wurden inzwischen geändert – Fitting neu starten' : undefined}>
-          Werte übernehmen
+        <button type="button" className="primary" onClick={() => applyFit(result)} disabled={stale} title={stale ? t('Werte wurden inzwischen geändert – Fitting neu starten') : undefined}>
+          {t('Werte übernehmen')}
         </button>
         <button type="button" onClick={() => useProjectStore.getState().setFitResult(null)}>
-          Verwerfen
+          {t('Verwerfen')}
         </button>
-        {stale && <span className="stale">Startwerte wurden inzwischen geändert.</span>}
+        {stale && <span className="stale">{t('Startwerte wurden inzwischen geändert.')}</span>}
       </div>
     </div>
   );
@@ -467,19 +477,19 @@ export function FittingPanel() {
             <>
               <span className="small">
                 {p
-                  ? `Iteration ${p.iteration} · RMSE ${fmt(p.rmse)} K · ${p.evaluations} Simulationen`
-                  : 'Startet …'}
+                  ? t('Iteration {n} · RMSE {rmse} K · {k} Simulationen', { n: p.iteration, rmse: fmt(p.rmse), k: p.evaluations })
+                  : t('Startet …')}
               </span>
               <button type="button" onClick={cancelFit}>
-                Abbrechen
+                {t('Abbrechen')}
               </button>
             </>
           ) : (
             <button type="button" className="primary" onClick={startFit} disabled={!!running}>
-              ▶ Fitting starten
+              ▶ {t('Fitting starten')}
             </button>
           )}
-          {!fitRun && <span className="muted small">{selected.length} Parameter gewählt · Zeitschritt {formatNumber(project.simulation.dt)} s aus „Simulation“</span>}
+          {!fitRun && <span className="muted small">{t('{n} Parameter gewählt · Zeitschritt {dt} s aus „Simulation“', { n: selected.length, dt: formatNumber(project.simulation.dt) })}</span>}
         </div>
         {fitRun && p && (
           <p className="small muted">
@@ -491,8 +501,7 @@ export function FittingPanel() {
         {result && <ResultView result={result} project={project} />}
         {!result && !fitRun && (
           <p className="muted small">
-            Ablauf: Messdaten laden → Messspalten Knoten zuordnen (gemessene Umgebung/Einstrahlung als Eingang der Quellen) → Werte ankreuzen → starten. Verfahren:
-            Levenberg-Marquardt, jede Iteration rechnet die dynamische Simulation mehrfach.
+            {t('Ablauf: Messdaten laden → Messspalten Knoten zuordnen (gemessene Umgebung/Einstrahlung als Eingang der Quellen) → Werte ankreuzen → starten. Verfahren: Levenberg-Marquardt, jede Iteration rechnet die dynamische Simulation mehrfach.')}
           </p>
         )}
       </div>

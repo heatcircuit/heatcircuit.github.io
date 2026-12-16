@@ -10,6 +10,7 @@
  */
 
 import type { FittingConfig } from './fitting';
+import { tk } from '../i18n';
 
 export const FILE_FORMAT = 'heatcircuit';
 export const FILE_VERSION = 1;
@@ -172,11 +173,11 @@ export const ELEMENT_INFO: Record<
   ElementType,
   { label: string; short: string; unit: string; quantity: string; namePrefix: string }
 > = {
-  COND: { label: 'Wärmeleitung', short: 'COND', unit: 'K/W', quantity: 'R', namePrefix: 'R' },
-  CONV: { label: 'Konvektion', short: 'CONV', unit: 'K/W', quantity: 'R', namePrefix: 'R' },
-  RAD: { label: 'Strahlung', short: 'RAD', unit: 'K/W', quantity: 'R', namePrefix: 'R' },
-  FLOW: { label: 'Fluidstrom', short: 'FLOW', unit: 'W/K', quantity: 'ṁ·cₚ', namePrefix: 'F' },
-  CAP: { label: 'Wärmekapazität', short: 'C', unit: 'J/K', quantity: 'C', namePrefix: 'C' },
-  TSRC: { label: 'Temperaturquelle', short: 'T', unit: '°C', quantity: 'T', namePrefix: 'T' },
-  QSRC: { label: 'Wärmestromquelle', short: 'Q', unit: 'W', quantity: 'Q̇', namePrefix: 'Q' },
+  COND: { label: tk('Wärmeleitung'), short: 'COND', unit: 'K/W', quantity: 'R', namePrefix: 'R' },
+  CONV: { label: tk('Konvektion'), short: 'CONV', unit: 'K/W', quantity: 'R', namePrefix: 'R' },
+  RAD: { label: tk('Strahlung'), short: 'RAD', unit: 'K/W', quantity: 'R', namePrefix: 'R' },
+  FLOW: { label: tk('Fluidstrom'), short: 'FLOW', unit: 'W/K', quantity: 'ṁ·cₚ', namePrefix: 'F' },
+  CAP: { label: tk('Wärmekapazität'), short: 'C', unit: 'J/K', quantity: 'C', namePrefix: 'C' },
+  TSRC: { label: tk('Temperaturquelle'), short: 'T', unit: '°C', quantity: 'T', namePrefix: 'T' },
+  QSRC: { label: tk('Wärmestromquelle'), short: 'Q', unit: 'W', quantity: 'Q̇', namePrefix: 'Q' },
 };

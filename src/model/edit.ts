@@ -19,6 +19,7 @@ import {
   type TwoTerminalType,
 } from './types';
 import { checkName } from './validate';
+import { t } from '../i18n';
 
 export const GRID = 20;
 /** Abstand paralleler Zweipole zueinander. */
@@ -148,7 +149,7 @@ export function checkRename(project: Project, id: string, name: string): string 
   if (err) return err;
   const taken =
     project.nodes.some((n) => n.id !== id && n.name === name) || project.elements.some((e) => e.id !== id && e.name === name);
-  return taken ? `„${name}“ ist schon vergeben` : null;
+  return taken ? t('„{name}“ ist schon vergeben', { name }) : null;
 }
 
 export function renameItem(draft: Project, id: string, name: string): void {

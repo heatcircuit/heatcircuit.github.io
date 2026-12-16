@@ -6,6 +6,7 @@ import { alignItems, distributeItems, type AlignMode, type DistributeMode } from
 import { copyFragment, parseFragment, pasteFragment, PASTE_OFFSET, type Fragment } from '../model/clipboard';
 import { deleteItems } from '../model/edit';
 import { useProjectStore } from './projectStore';
+import { t } from '../i18n';
 
 const CLIPBOARD_KEY = 'heatcircuit.clipboard';
 
@@ -14,12 +15,15 @@ let clipboard: Fragment | null = null;
 /** Wie oft der aktuelle Inhalt schon eingefügt wurde (für versetztes Einfügen). */
 let pasteCount = 0;
 
-function count(fragment: Fragment): string {
-  const parts = [];
-  if (fragment.nodes.length) parts.push(`${fragment.nodes.length} Knoten`);
-  if (fragment.elements.length) parts.push(`${fragment.elements.length} Bauteil${fragment.elements.length === 1 ? '' : 'e'}`);
-  return parts.join(' und ');
+/** z. B. „2 Knoten und 1 Bauteil“ */
+function countText(nodes: number, elements: number): string {
+  const parts: string[] = [];
+  if (nodes) parts.push(t('{n} Knoten', { n: nodes }));
+  if (elements) parts.push(elements === 1 ? t('1 Bauteil') : t('{n} Bauteile', { n: elements }));
+  return parts.join(t(' und '));
 }
+
+const count = (fragment: Fragment) => countText(fragment.nodes.length, fragment.elements.length);
 
 function readClipboard(): Fragment | null {
   if (clipboard) return clipboard;
@@ -46,7 +50,7 @@ export function copySelection(): boolean {
   } catch {
     // Speicher voll o. ä. – Zwischenablage gilt dann nur in diesem Tab
   }
-  setNotice({ kind: 'info', text: `${count(fragment)} kopiert (Strg+V fügt ein).` });
+  setNotice({ kind: 'info', text: t('{what} kopiert (Strg+V fügt ein).', { what: count(fragment) }) });
   useProjectStore.setState((s) => ({ clipboardStamp: s.clipboardStamp + 1 }));
   return true;
 }
@@ -57,10 +61,10 @@ export function deleteSelection(): void {
   let result = { nodes: 0, elements: 0 };
   s.commit((d) => void (result = deleteItems(d, s.selection)));
   s.setSelection([]);
-  const parts = [];
-  if (result.nodes) parts.push(`${result.nodes} Knoten`);
-  if (result.elements) parts.push(`${result.elements} Bauteil${result.elements === 1 ? '' : 'e'}`);
-  s.setNotice({ kind: 'info', text: `${parts.join(' und ')} gelöscht (Strg+Z macht es rückgängig).` });
+  s.setNotice({
+    kind: 'info',
+    text: t('{what} gelöscht (Strg+Z macht es rückgängig).', { what: countText(result.nodes, result.elements) }),
+  });
 }
 
 export function cutSelection(): void {
@@ -78,13 +82,13 @@ function insert(fragment: Fragment, step: number) {
   s.commit((d) => void (created = pasteFragment(d, fragment, offset)));
   s.setSelection(created);
   s.setTool('select');
-  s.setNotice({ kind: 'info', text: `${count(fragment)} eingefügt.` });
+  s.setNotice({ kind: 'info', text: t('{what} eingefügt.', { what: count(fragment) }) });
 }
 
 export function paste(): void {
   const fragment = readClipboard();
   if (!fragment) {
-    useProjectStore.getState().setNotice({ kind: 'info', text: 'Die Zwischenablage ist leer – zuerst Objekte kopieren (Strg+C).' });
+    useProjectStore.getState().setNotice({ kind: 'info', text: t('Die Zwischenablage ist leer – zuerst Objekte kopieren (Strg+C).') });
     return;
   }
   pasteCount += 1;
@@ -101,7 +105,7 @@ export function duplicateSelection(): void {
 export function align(mode: AlignMode): void {
   const s = useProjectStore.getState();
   if (s.selection.length < 2) {
-    s.setNotice({ kind: 'info', text: 'Zum Ausrichten mindestens 2 Objekte auswählen.' });
+    s.setNotice({ kind: 'info', text: t('Zum Ausrichten mindestens 2 Objekte auswählen.') });
     return;
   }
   s.commit((d) => void alignItems(d, s.selection, mode));
@@ -110,7 +114,7 @@ export function align(mode: AlignMode): void {
 export function distribute(mode: DistributeMode): void {
   const s = useProjectStore.getState();
   if (s.selection.length < 3) {
-    s.setNotice({ kind: 'info', text: 'Zum Verteilen mindestens 3 Objekte auswählen.' });
+    s.setNotice({ kind: 'info', text: t('Zum Verteilen mindestens 3 Objekte auswählen.') });
     return;
   }
   s.commit((d) => void distributeItems(d, s.selection, mode));

@@ -1,9 +1,10 @@
-/** Kurzanleitung: in fünf Schritten zum ersten Ergebnis, dazu Bedienung. */
+/** Kurzanleitung: in fünf Schritten zum ersten Ergebnis, dazu Bedienung (deutsche und englische Fassung). */
 import { useState } from 'react';
 import { loadSample } from '../store/fileActions';
 import { TextDialog } from '../ui/TextDialog';
+import { lang, t } from '../i18n';
 
-function Guide({ onExample }: { onExample: () => void }) {
+function GuideDE({ onExample }: { onExample: () => void }) {
   return (
     <>
       <p>
@@ -107,21 +108,128 @@ function Guide({ onExample }: { onExample: () => void }) {
   );
 }
 
+function GuideEN({ onExample }: { onExample: () => void }) {
+  return (
+    <>
+      <p>
+        HeatCircuit computes temperatures and heat flows in a thermal network – like an electrical circuit: temperature ↔ voltage,
+        heat flow ↔ current, thermal resistance ↔ resistor, heat capacity ↔ capacitor.
+      </p>
+      <p>
+        The quickest start is a ready-made project:{' '}
+        <button type="button" className="link-button" onClick={onExample}>
+          load the flat-plate collector example
+        </button>{' '}
+        (more under “Examples” at the top).
+      </p>
+
+      <h3>Five steps to a result</h3>
+      <ol className="help-steps">
+        <li>
+          <strong>Place nodes.</strong> Choose the “Node” tool and click on the canvas. Each node is a temperature (e.g. glass,
+          absorber, ambient). Double-click to rename.
+        </li>
+        <li>
+          <strong>Connect components.</strong> Choose COND (conduction), CONV (convection), RAD (radiation) or FLOW (fluid flow), then
+          click two nodes one after the other. Heat capacity (C), temperature source (T) and heat flow source (Q) attach to one node.
+        </li>
+        <li>
+          <strong>Enter values.</strong> Type directly into the “Value” column of the table on the right – or open the formula
+          calculator with <em>ƒx</em> (e.g. R = L / (λ·A) with material data).
+        </li>
+        <li>
+          <strong>Calculate.</strong> At the bottom, choose “Steady state” or “Transient” (time response with capacities) and press{' '}
+          <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
+        </li>
+        <li>
+          <strong>Evaluate.</strong> Temperatures are shown at the nodes, details under “Results” (chart, CSV export). “Fitting”
+          adjusts values to measured data.
+        </li>
+      </ol>
+
+      <h3>Controls</h3>
+      <table className="help-keys">
+        <tbody>
+          <tr>
+            <td>Pan the view</td>
+            <td>
+              “Pan” tool (<kbd>H</kbd>), drag with right or middle mouse button, <kbd>Space</kbd> + drag, arrow keys, two-finger
+              swipe on a touchpad
+            </td>
+          </tr>
+          <tr>
+            <td>Zoom</td>
+            <td>Mouse wheel, pinch on a touchpad, buttons + / − / ⤢ at the bottom right</td>
+          </tr>
+          <tr>
+            <td>Select</td>
+            <td>
+              Click, drag a box, <kbd>Shift</kbd>+click adds
+            </td>
+          </tr>
+          <tr>
+            <td>Rotate / delete</td>
+            <td>
+              <kbd>R</kbd> / <kbd>Del</kbd>
+            </td>
+          </tr>
+          <tr>
+            <td>Copy / paste / duplicate</td>
+            <td>
+              <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd>
+            </td>
+          </tr>
+          <tr>
+            <td>Undo / redo</td>
+            <td>
+              <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>
+            </td>
+          </tr>
+          <tr>
+            <td>Save / open</td>
+            <td>
+              <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>O</kbd> (file on your computer)
+            </td>
+          </tr>
+          <tr>
+            <td>Cancel tool</td>
+            <td>
+              <kbd>Esc</kbd>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Good to know</h3>
+      <ul>
+        <li>Units: temperatures in °C, resistances in K/W, capacities in J/K, heat flows in W.</li>
+        <li>Every network needs at least one temperature source as a reference, otherwise the result is not unique.</li>
+        <li>Your data stays in the browser: projects are only saved as a file on your computer; nothing is uploaded.</li>
+      </ul>
+    </>
+  );
+}
+
 export function HelpButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} title="Kurzanleitung">
-        Hilfe
+      <button type="button" onClick={() => setOpen(true)} title={t('Kurzanleitung')}>
+        {t('Hilfe')}
       </button>
       {open && (
-        <TextDialog title="Kurzanleitung" onClose={() => setOpen(false)}>
-          <Guide
-            onExample={() => {
-              setOpen(false);
-              loadSample('kollektor');
-            }}
-          />
+        <TextDialog title={t('Kurzanleitung')} onClose={() => setOpen(false)}>
+          {(() => {
+            const Guide = lang() === 'en' ? GuideEN : GuideDE;
+            return (
+              <Guide
+                onExample={() => {
+                  setOpen(false);
+                  loadSample('kollektor');
+                }}
+              />
+            );
+          })()}
         </TextDialog>
       )}
     </>

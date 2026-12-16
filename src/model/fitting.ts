@@ -4,6 +4,7 @@
  * selbst (CircuitElement.fit).
  */
 import type { CircuitElement, FitSettings, Project } from './types';
+import { tr } from '../i18n';
 
 export interface MeasuredColumn {
   name: string;
@@ -40,11 +41,11 @@ const FITTABLE = new Set(['COND', 'CONV', 'RAD', 'FLOW', 'CAP', 'TSRC', 'QSRC'])
 
 /** Kann der Wert dieses Bauteils angepasst werden? Gibt sonst den Grund zurück. */
 export function fitBlocker(e: CircuitElement): string | null {
-  if (!FITTABLE.has(e.type)) return 'nicht anpassbar';
-  if (e.type === 'RAD' && 'rad' in e && e.rad?.mode === 'nonlinear') return 'nichtlineare Strahlung (Parameter ε, A)';
-  if (e.series) return 'Zeitreihe statt festem Wert';
-  if (e.profile) return 'Funktion statt festem Wert';
-  if (e.value === null || !Number.isFinite(e.value)) return 'kein Wert eingegeben';
+  if (!FITTABLE.has(e.type)) return tr('nicht anpassbar');
+  if (e.type === 'RAD' && 'rad' in e && e.rad?.mode === 'nonlinear') return tr('nichtlineare Strahlung (Parameter ε, A)');
+  if (e.series) return tr('Zeitreihe statt festem Wert');
+  if (e.profile) return tr('Funktion statt festem Wert');
+  if (e.value === null || !Number.isFinite(e.value)) return tr('kein Wert eingegeben');
   return null;
 }
 
@@ -79,10 +80,10 @@ export function checkBounds(e: CircuitElement, fit: FitSettings | null | undefin
   const d = defaultBounds(e);
   const min = fit?.min ?? d.min;
   const max = fit?.max ?? d.max;
-  if (!(min < max)) return 'Untergrenze muss kleiner als Obergrenze sein';
-  if (isPositiveQuantity(e) && !(min > 0)) return 'Untergrenze muss größer als 0 sein';
+  if (!(min < max)) return tr('Untergrenze muss kleiner als Obergrenze sein');
+  if (isPositiveQuantity(e) && !(min > 0)) return tr('Untergrenze muss größer als 0 sein');
   const v = e.value ?? NaN;
-  if (v < min || v > max) return 'Startwert liegt außerhalb der Grenzen';
+  if (v < min || v > max) return tr('Startwert liegt außerhalb der Grenzen');
   return null;
 }
 
@@ -108,7 +109,7 @@ export function parseFitting(v: unknown): FittingConfig {
         return !!cc && typeof cc.name === 'string' && Array.isArray(cc.v) && cc.v.length === t.length;
       })
       .map((c) => ({ name: c.name, v: c.v.map((x) => (typeof x === 'number' && Number.isFinite(x) ? x : null)) }));
-    out.data = { name: typeof d.name === 'string' ? d.name : 'Messdaten', t, columns };
+    out.data = { name: typeof d.name === 'string' ? d.name : tr('Messdaten'), t, columns };
   }
   if (o.mapping && typeof o.mapping === 'object') {
     for (const [k, m] of Object.entries(o.mapping as Record<string, unknown>)) {

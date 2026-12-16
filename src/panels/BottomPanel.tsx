@@ -6,6 +6,7 @@ import type { SimIssue } from '../solver/network';
 import type { SteadyResult } from '../solver/steady';
 import { checkTimeSettings, type TransientResult } from '../solver/transient';
 import { FittingPanel } from './FittingPanel';
+import { decimalSep, fmtInt, t, tk, tr } from '../i18n';
 import { useProjectStore } from '../store/projectStore';
 import { cancelSimulation, runSimulation } from '../store/simulationActions';
 import { formatNumber } from '../ui/format';
@@ -42,45 +43,45 @@ function TransientSettings({ s }: { s: SimulationSettings }) {
   return (
     <div className="sim-settings">
       <label>
-        <span>Endzeit</span>
+        <span>{t('Endzeit')}</span>
         <NumberInput
-          ariaLabel="Endzeit in s"
+          ariaLabel={t('Endzeit in s')}
           value={s.tEnd}
           allowEmpty={false}
-          validate={(v) => (v > 0 ? null : 'Muss größer als 0 sein')}
+          validate={(v) => (v > 0 ? null : t('Muss größer als 0 sein'))}
           onChange={(v) => v !== null && setSim({ tEnd: v })}
         />
         <span className="unit">s</span>
         <span className="muted small">= {formatDuration(s.tEnd)}</span>
       </label>
       <label>
-        <span>Zeitschritt Δt</span>
+        <span>{t('Zeitschritt Δt')}</span>
         <NumberInput
-          ariaLabel="Zeitschritt in s"
+          ariaLabel={t('Zeitschritt in s')}
           value={s.dt}
           allowEmpty={false}
-          validate={(v) => (v > 0 ? null : 'Muss größer als 0 sein')}
+          validate={(v) => (v > 0 ? null : t('Muss größer als 0 sein'))}
           onChange={(v) => v !== null && setSim({ dt: v })}
         />
         <span className="unit">s</span>
-        <span className="muted small">{timeError ? '' : `${steps.toLocaleString('de-DE')} Schritte`}</span>
+        <span className="muted small">{timeError ? '' : t('{n} Schritte', { n: fmtInt(steps) })}</span>
       </label>
       <label>
-        <span>Verfahren</span>
+        <span>{t('Verfahren')}</span>
         <select
           value={s.method}
           onChange={(e) => setSim({ method: e.target.value as SimulationSettings['method'] })}
-          title="Implizites Euler: sehr robust. Crank-Nicolson: genauer bei gleichem Zeitschritt."
+          title={t('Implizites Euler: sehr robust. Crank-Nicolson: genauer bei gleichem Zeitschritt.')}
         >
-          <option value="implicit_euler">Implizites Euler (robust)</option>
-          <option value="crank_nicolson">Crank-Nicolson (genauer)</option>
+          <option value="implicit_euler">{t('Implizites Euler (robust)')}</option>
+          <option value="crank_nicolson">{t('Crank-Nicolson (genauer)')}</option>
         </select>
       </label>
       <label>
-        <span>Anfangszustand</span>
+        <span>{t('Anfangszustand')}</span>
         <select value={s.initial} onChange={(e) => setSim({ initial: e.target.value as SimulationSettings['initial'] })}>
-          <option value="T0">Anfangstemperaturen der Knoten</option>
-          <option value="steady">Stationäre Lösung bei t = 0</option>
+          <option value="T0">{t('Anfangstemperaturen der Knoten')}</option>
+          <option value="steady">{t('Stationäre Lösung bei t = 0')}</option>
         </select>
       </label>
       {timeError && <p className="sim-failed">{timeError}</p>}
@@ -99,7 +100,7 @@ function SimulationTab() {
   return (
     <div className="sim-tab">
       <div className="sim-controls">
-        <div className="segmented" role="radiogroup" aria-label="Art der Rechnung">
+        <div className="segmented" role="radiogroup" aria-label={t('Art der Rechnung')}>
           {(['steady', 'transient'] as const).map((m) => (
             <button
               key={m}
@@ -110,32 +111,32 @@ function SimulationTab() {
               disabled={!!running}
               onClick={() => settings.mode !== m && setSim({ mode: m })}
             >
-              {m === 'steady' ? 'Stationär' : 'Dynamisch'}
+              {m === 'steady' ? t('Stationär') : t('Dynamisch')}
             </button>
           ))}
         </div>
         {running ? (
           <>
-            <progress value={running.progress} max={1} aria-label="Fortschritt" />
+            <progress value={running.progress} max={1} aria-label={t('Fortschritt')} />
             <span className="small">{Math.round(running.progress * 100)} %</span>
             <button type="button" onClick={cancelSimulation}>
-              Abbrechen
+              {t('Abbrechen')}
             </button>
           </>
         ) : (
-          <button type="button" className="primary" onClick={runSimulation} title="Strg+Enter">
-            ▶ {transient ? 'Dynamisch berechnen' : 'Stationär berechnen'}
+          <button type="button" className="primary" onClick={runSimulation} title={t('Strg+Enter')}>
+            ▶ {transient ? t('Dynamisch berechnen') : t('Stationär berechnen')}
           </button>
         )}
-        {stale && !running && <span className="stale">Projekt wurde geändert – Ergebnis ist veraltet.</span>}
+        {stale && !running && <span className="stale">{t('Projekt wurde geändert – Ergebnis ist veraltet.')}</span>}
       </div>
       {transient && <TransientSettings s={settings} />}
       {!sim && !transient && (
-        <p className="muted">Berechnet die Temperaturen im Beharrungszustand (Kapazitäten spielen dabei keine Rolle).</p>
+        <p className="muted">{t('Berechnet die Temperaturen im Beharrungszustand (Kapazitäten spielen dabei keine Rolle).')}</p>
       )}
       {sim?.kind === 'failed' && (
         <>
-          <p className="sim-failed">Berechnung nicht möglich:</p>
+          <p className="sim-failed">{t('Berechnung nicht möglich:')}</p>
           <IssueList issues={sim.issues} />
         </>
       )}
@@ -150,26 +151,26 @@ function SteadySummary({ result }: { result: SteadyResult }) {
   return (
     <div className="sim-summary">
       <p>
-        <b>Stationäre Lösung</b>
-        {result.iterations > 1 ? ` · ${result.iterations} Iterationen (nichtlineare Strahlung)` : ''}
+        <b>{t('Stationäre Lösung')}</b>
+        {result.iterations > 1 ? ` · ${t('{n} Iterationen (nichtlineare Strahlung)', { n: result.iterations })}` : ''}
       </p>
       <table className="balance">
         <tbody>
           <tr>
-            <td>Wärmestromquellen</td>
+            <td>{t('Wärmestromquellen')}</td>
             <td className="num">{fmt(b.fromHeatSources, 2)} W</td>
           </tr>
           <tr>
-            <td>An Temperaturquellen abgegeben</td>
+            <td>{t('An Temperaturquellen abgegeben')}</td>
             <td className="num">{fmt(-b.fromTemperatureSources, 2)} W</td>
           </tr>
           <tr>
-            <td>Vom Fluid aufgenommen</td>
+            <td>{t('Vom Fluid aufgenommen')}</td>
             <td className="num">{fmt(b.toFluid, 2)} W</td>
           </tr>
           <tr className="muted">
-            <td>Bilanzfehler</td>
-            <td className="num">{b.residual.toExponential(1).replace('.', ',')} W</td>
+            <td>{t('Bilanzfehler')}</td>
+            <td className="num">{b.residual.toExponential(1).replace('.', decimalSep())} W</td>
           </tr>
         </tbody>
       </table>
@@ -183,9 +184,9 @@ function TransientSummary({ project, result }: { project: Project; result: Trans
   return (
     <div className="sim-summary">
       <p>
-        <b>Dynamische Lösung</b> · {formatDuration(s.tEnd)} in {result.steps.toLocaleString('de-DE')} Schritten ·{' '}
-        {s.method === 'crank_nicolson' ? 'Crank-Nicolson' : 'Implizites Euler'}
-        {result.stride > 1 ? ` · jeder ${result.stride}. Schritt gespeichert` : ''}
+        <b>{t('Dynamische Lösung')}</b> · {t('{time} in {n} Schritten', { time: formatDuration(s.tEnd), n: fmtInt(result.steps) })} ·{' '}
+        {s.method === 'crank_nicolson' ? 'Crank-Nicolson' : t('Implizites Euler')}
+        {result.stride > 1 ? ` · ${t('jeder {n}. Schritt gespeichert', { n: result.stride })}` : ''}
       </p>
       <IssueList issues={result.issues} />
     </div>
@@ -252,18 +253,18 @@ function TransientResults({ project, result, stale }: { project: Project; result
   );
   const unit = useMemo(() => timeUnitFor(project.simulation.tEnd), [project.simulation.tEnd]);
   const idx = Math.min(timeIndex, result.times.length - 1);
-  const t = result.times[idx];
+  const tNow = result.times[idx];
 
   return (
     <div className={`results-tab transient${stale ? ' is-stale' : ''}`}>
-      {stale && <p className="stale">Ergebnis gehört zu einem älteren Projektstand.</p>}
+      {stale && <p className="stale">{t('Ergebnis gehört zu einem älteren Projektstand.')}</p>}
       <div className="results-toolbar">
-        <div className="segmented" role="radiogroup" aria-label="Größe">
+        <div className="segmented" role="radiogroup" aria-label={t('Größe')}>
           <button type="button" role="radio" aria-checked={view === 'T'} className={view === 'T' ? 'on' : ''} onClick={() => setView('T')}>
-            Temperaturen
+            {t('Temperaturen')}
           </button>
           <button type="button" role="radio" aria-checked={view === 'Q'} className={view === 'Q' ? 'on' : ''} onClick={() => setView('Q')}>
-            Wärmeströme
+            {t('Wärmeströme')}
           </button>
         </div>
         <label className="time-slider">
@@ -274,19 +275,19 @@ function TransientResults({ project, result, stale }: { project: Project; result
             max={result.times.length - 1}
             value={idx}
             onChange={(e) => setTimeIndex(Number(e.target.value))}
-            aria-label="Zeitpunkt für die Anzeige im Schaltbild"
+            aria-label={t('Zeitpunkt für die Anzeige im Schaltbild')}
           />
-          <b>{fmt(t / unit.factor, 3)} {unit.label}</b>
+          <b>{fmt(tNow / unit.factor, 3)} {unit.label}</b>
         </label>
         <button
           type="button"
           onClick={() => {
-            download(`${project.meta.title.trim() || 'ergebnis'}_dynamisch.csv`, transientToCsv(project, result));
+            download(`${project.meta.title.trim() || t('ergebnis')}_${t('dynamisch')}.csv`, transientToCsv(project, result));
             track('csv-export');
           }}
-          title="Alle Temperaturen und Wärmeströme als CSV (Excel)"
+          title={t('Alle Temperaturen und Wärmeströme als CSV (Excel)')}
         >
-          CSV exportieren
+          {t('CSV exportieren')}
         </button>
       </div>
       <div className="transient-layout">
@@ -301,7 +302,7 @@ function TransientResults({ project, result, stale }: { project: Project; result
               onPick={setTimeIndex}
             />
           ) : (
-            <p className="muted">Keine Kurve gewählt – rechts Häkchen setzen.</p>
+            <p className="muted">{t('Keine Kurve gewählt – rechts Häkchen setzen.')}</p>
           )}
         </div>
         <div className="curve-list">
@@ -309,7 +310,7 @@ function TransientResults({ project, result, stale }: { project: Project; result
             <thead>
               <tr>
                 <th />
-                <th>{view === 'T' ? 'Knoten' : 'Bauteil'}</th>
+                <th>{view === 'T' ? t('Knoten') : t('Bauteil')}</th>
                 <th className="num">{view === 'T' ? 'T in °C' : 'Q̇ in W'}</th>
               </tr>
             </thead>
@@ -323,10 +324,10 @@ function TransientResults({ project, result, stale }: { project: Project; result
                         type="checkbox"
                         checked={on}
                         disabled={!on && full}
-                        title={!on && full ? `Höchstens ${MAX_CURVES} Kurven gleichzeitig` : 'Im Diagramm zeigen'}
+                        title={!on && full ? t('Höchstens {n} Kurven gleichzeitig', { n: MAX_CURVES }) : t('Im Diagramm zeigen')}
                         onClick={(e) => e.stopPropagation()}
                         onChange={() => toggle(i.id)}
-                        aria-label={`${i.name} im Diagramm zeigen`}
+                        aria-label={t('{name} im Diagramm zeigen', { name: i.name })}
                       />
                       {on && <span className="swatch" style={{ background: SERIES_COLORS[slots[i.id]] }} />}
                     </td>
@@ -342,8 +343,7 @@ function TransientResults({ project, result, stale }: { project: Project; result
         </div>
       </div>
       <p className="muted small">
-        Klick ins Diagramm oder Schieberegler wählt den Zeitpunkt für das Schaltbild · Ziehen im Diagramm zoomt, Doppelklick setzt
-        zurück · Kapazität = gespeicherte Leistung C·dT/dt.
+        {t('Klick ins Diagramm oder Schieberegler wählt den Zeitpunkt für das Schaltbild · Ziehen im Diagramm zoomt, Doppelklick setzt zurück · Kapazität = gespeicherte Leistung C·dT/dt.')}
       </p>
     </div>
   );
@@ -367,16 +367,16 @@ function ResultsTab() {
   if (sim?.kind === 'transient') {
     return <TransientResults project={sim.project} result={sim.result} stale={sim.project !== project} />;
   }
-  if (!rows) return <p className="muted">Noch keine Ergebnisse. Im Reiter „Simulation“ berechnen.</p>;
+  if (!rows) return <p className="muted">{t('Noch keine Ergebnisse. Im Reiter „Simulation“ berechnen.')}</p>;
   const stale = sim!.project !== project;
   return (
     <div className={`results-tab${stale ? ' is-stale' : ''}`}>
-      {stale && <p className="stale">Ergebnis gehört zu einem älteren Projektstand.</p>}
+      {stale && <p className="stale">{t('Ergebnis gehört zu einem älteren Projektstand.')}</p>}
       <div className="results-grid">
         <table>
           <thead>
             <tr>
-              <th>Knoten</th>
+              <th>{t('Knoten')}</th>
               <th className="num">T in °C</th>
             </tr>
           </thead>
@@ -392,8 +392,8 @@ function ResultsTab() {
         <table>
           <thead>
             <tr>
-              <th>Bauteil</th>
-              <th>Typ</th>
+              <th>{t('Bauteil')}</th>
+              <th>{t('Typ')}</th>
               <th className="num">Q̇ in W</th>
             </tr>
           </thead>
@@ -409,16 +409,16 @@ function ResultsTab() {
         </table>
       </div>
       <p className="muted small">
-        Vorzeichen: Widerstände von erstem zu zweitem Knoten · Fluidstrom = vom Fluid aufgenommen · Temperaturquelle = an das Netz abgegeben.
+        {t('Vorzeichen: Widerstände von erstem zu zweitem Knoten · Fluidstrom = vom Fluid aufgenommen · Temperaturquelle = an das Netz abgegeben.')}
       </p>
     </div>
   );
 }
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: 'sim', label: 'Simulation' },
-  { id: 'results', label: 'Ergebnisse' },
-  { id: 'fit', label: 'Fitting' },
+  { id: 'sim', label: tk('Simulation') },
+  { id: 'results', label: tk('Ergebnisse') },
+  { id: 'fit', label: tk('Fitting') },
 ];
 
 export function BottomPanel() {
@@ -461,29 +461,29 @@ export function BottomPanel() {
           className="resize-handle"
           role="separator"
           aria-orientation="horizontal"
-          aria-label="Höhe ändern"
-          title="Ziehen, um die Höhe zu ändern"
+          aria-label={t('Höhe ändern')}
+          title={t('Ziehen, um die Höhe zu ändern')}
           onPointerDown={startResize}
           onDoubleClick={() => setHeight(height < 300 ? 420 : 240)}
         />
       )}
       <div className="tabs" role="tablist">
-        {TABS.map((t) => (
+        {TABS.map((tab0) => (
           <button
-            key={t.id}
+            key={tab0.id}
             type="button"
             role="tab"
-            aria-selected={t.id === tab}
-            className={t.id === tab && open ? 'active' : ''}
+            aria-selected={tab0.id === tab}
+            className={tab0.id === tab && open ? 'active' : ''}
             onClick={() => {
-              setTab(t.id);
+              setTab(tab0.id);
               setOpen(true);
             }}
           >
-            {t.label}
+            {tr(tab0.label)}
           </button>
         ))}
-        <button type="button" className="collapse" onClick={() => setOpen(!open)} title={open ? 'Einklappen' : 'Ausklappen'}>
+        <button type="button" className="collapse" onClick={() => setOpen(!open)} title={open ? t('Einklappen') : t('Ausklappen')}>
           {open ? '▾' : '▴'}
         </button>
       </div>
