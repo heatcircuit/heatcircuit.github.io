@@ -4,8 +4,8 @@ export const OWNER = {
   street: 'Hiltenspergerstr. 77',
   city: '80786 München',
   country: 'Deutschland',
-  /** Kontakt-E-Mail – PFLICHT fürs Impressum, vor dem Veröffentlichen eintragen. */
-  email: '',
+  /** Kontakt-E-Mail (Pflichtangabe im Impressum) */
+  email: 'dominik.allgaier@freenet.de',
 };
 
 export const PRIVACY_DATE = 'Dezember 2026';
