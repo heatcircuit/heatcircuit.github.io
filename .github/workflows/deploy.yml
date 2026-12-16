@@ -2,6 +2,9 @@
 # Einmalig nötig: Repository öffentlich, Settings → Pages → Source: „GitHub Actions“.
 # Optional: Settings → Secrets and variables → Actions → Variables:
 #   UMAMI_WEBSITE_ID  (Website-ID aus Umami Cloud)
+#   SITE_DOMAIN       (eigene Domain, z. B. www.heatcircuit.de)
+# Eigene Domain: Settings → Pages → Custom domain (bei Actions-Deployment
+# ist keine CNAME-Datei nötig).
 name: Veröffentlichen
 
 on:
@@ -32,7 +35,8 @@ jobs:
       - run: npm run build
         env:
           VITE_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
-          VITE_SITE_DOMAIN: ${{ github.repository_owner }}.github.io
+          # Domain, unter der die Statistik zählt (Variable SITE_DOMAIN, z. B. www.heatcircuit.de)
+          VITE_SITE_DOMAIN: ${{ vars.SITE_DOMAIN || format('{0}.github.io', github.repository_owner) }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

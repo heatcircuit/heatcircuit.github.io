@@ -72,7 +72,14 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Anonyme, cookielose Nutzungsstatistik mit Umami: Seitenaufrufe und genutzte Funktionen (Simulation, Fitting, Formelrechner, Speichern …), nie Projektinhalte; nur aktiv, wenn die GitHub-Variable `UMAMI_WEBSITE_ID` gesetzt ist; abschaltbar in der Datenschutzerklärung, „Do Not Track“ wird beachtet
 - Impressum und Datenschutzerklärung als kleine Links unten rechts
 
-Einrichten (einmalig): Repository öffentlich stellen → Settings → Pages → Source „GitHub Actions“ → optional Settings → Secrets and variables → Actions → Variables: `UMAMI_WEBSITE_ID`. Die Seite liegt dann unter `https://allgaierdominik.github.io/heatcircuit/`.
+Einrichten (einmalig):
+
+1. Repository öffentlich stellen, Settings → Pages → Source „GitHub Actions“. Die Seite liegt dann zunächst unter `https://allgaierdominik.github.io/heatcircuit/`.
+2. Eigene Domain `www.heatcircuit.de`: Domain bei einem Anbieter registrieren und im DNS eintragen:
+   - `www` → CNAME → `allgaierdominik.github.io`
+   - `@` (ohne www) → A-Einträge `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (GitHub leitet dann auf www weiter)
+3. GitHub: Settings → Pages → Custom domain `www.heatcircuit.de` → nach der DNS-Prüfung „Enforce HTTPS“ anhaken. Empfohlen: Profil-Settings → Pages → „Add a domain“ und `heatcircuit.de` verifizieren (schützt vor Übernahme der Domain durch andere).
+4. Optional: Settings → Secrets and variables → Actions → Variables: `UMAMI_WEBSITE_ID` und `SITE_DOMAIN` = `www.heatcircuit.de`.
 
 ### Bedienung
 
