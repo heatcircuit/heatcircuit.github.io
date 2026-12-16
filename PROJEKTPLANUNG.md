@@ -254,6 +254,11 @@ Lösung per LU-Zerlegung. Ausgabe: alle Knotentemperaturen und Wärmeströme dur
 - Messzeitpunkte müssen nicht zum Simulationsraster passen → Simulation läuft auf eigenem Raster, Ergebnisse werden auf Messzeitpunkte interpoliert.
 - Hinweis an den Nutzer bei **nicht identifizierbaren** Parametern (z. B. stark korrelierte Parameter, die sich gegenseitig ausgleichen).
 
+### 8.3 Stand nach Phase 7
+Umgesetzt: CSV/Text-Import (Datum/Uhrzeit oder Zahl mit Einheit), Zuordnung Messspalte → Knoten bzw. → Eingang einer Quelle (wird als Zeitreihe der Quelle übernommen), Auswahl der Werte mit Grenzen in der Fitting-Ansicht, Auswertezeitraum, Levenberg-Marquardt im Web Worker mit Live-Fortschritt, Ergebnis mit σ, RMSE je Messgröße, Korrelations- und Grenzwarnungen, Diagramm Messung/Start/angepasst, Übernehmen mit Undo. Beispiel-Messdaten zum Flachkollektor liegen bei.
+
+Noch offen: Formelgrößen (h, ε) statt R fitten, Nelder-Mead als Alternative, Gewichtung je Messgröße, Excel-Dateien direkt (bisher als CSV speichern), Funktion „Testdaten erzeugen“ in der App, Graz-Datensatz als Beispiel.
+
 ---
 
 ## 9. Datenmodell und Dateiformat
@@ -321,7 +326,7 @@ Prinzip: **Rechenkern (`model`, `physics`, `solver`, `fitting`) ist völlig unab
 | **4 – Dynamisch** ✅ | Zeitabhängige Quellen und Fluidströme (Sprung, Rampe, Sinus, Zeitreihe), implizites Euler / Crank-Nicolson, Rechnung im Web Worker mit Fortschritt und Abbrechen, Zeitverlaufsdiagramm, Zeitschieber fürs Schaltbild, CSV-Export | erledigt 15.12.2026 |
 | **5 – Formelrechner** ✅ | Dialog mit Formeln, Materialbibliothek, Konvektionskorrelationen, Strahlung inkl. Nichtlinearität | Komfortable Parametrierung (erledigt 15.12.2026) |
 | **6 – Einrasthilfe Komfort** ✅ | Befehle Ausrichten/Verteilen, Kopieren/Einfügen (Hilfslinien und Drehen bereits in Phase 2) | Komfortabler Editor (erledigt 15.12.2026) |
-| **7 – Fitting** | CSV-Import, Zuordnung, Levenberg-Marquardt, Live-Fortschritt, Ergebnisübernahme | Parameteridentifikation |
+| **7 – Fitting** ✅ | CSV-Import, Zuordnung, Levenberg-Marquardt, Live-Fortschritt, Ergebnisübernahme | Parameteridentifikation (erledigt 16.12.2026) |
 | **8 – Veröffentlichung** | Beispielprojekte (Solarkollektor, Wand, Kühlkörper), Kurzanleitung, Hosting, Feinschliff | Öffentlich erreichbare Version 1.0 |
 
 Nach jeder Phase gibt es einen lauffähigen Stand zum Ausprobieren und Feedback.

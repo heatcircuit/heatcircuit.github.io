@@ -10,6 +10,7 @@ import type { ElementType, Project } from '../model/types';
 import type { SimIssue } from '../solver/network';
 import type { SteadyResult } from '../solver/steady';
 import type { TransientResult } from '../solver/transient';
+import type { FitFailure, FitProgress, FitResult } from '../fitting/fit';
 
 export const HISTORY_LIMIT = 100;
 
@@ -54,6 +55,11 @@ export interface ProjectState {
   openFormula: (id: string | null) => void;
   /** Zählt hoch, wenn etwas in die Zwischenablage kopiert wurde (für die Anzeige). */
   clipboardStamp: number;
+  /** Laufendes Fitting (Fortschritt der letzten Iteration) */
+  fitRun: { progress: FitProgress | null } | null;
+  setFitRun: (r: { progress: FitProgress | null } | null) => void;
+  fitResult: FitResult | FitFailure | null;
+  setFitResult: (r: FitResult | FitFailure | null) => void;
 
   /** Beim Verbinden: zuerst angeklickter Knoten (id), sonst null. */
   connectFrom: string | null;
@@ -103,6 +109,10 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   formulaFor: null,
   openFormula: (formulaFor) => set({ formulaFor }),
   clipboardStamp: 0,
+  fitRun: null,
+  setFitRun: (fitRun) => set({ fitRun }),
+  fitResult: null,
+  setFitResult: (fitResult) => set({ fitResult }),
 
   commit: (mutate, options) => {
     const { project, past } = get();
@@ -142,6 +152,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
       connectFrom: null,
       simulation: null,
       formulaFor: null,
+      fitResult: null,
       loadId: s.loadId + 1,
     })),
 

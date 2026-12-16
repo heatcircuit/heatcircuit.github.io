@@ -58,6 +58,14 @@ Konzept und Planung: [PROJEKTPLANUNG.md](PROJEKTPLANUNG.md)
 - Kopieren übernimmt Werte, Formeln und Zeitverläufe; doppelte Namen werden durchnummeriert (Glas → Glas_2, N1 → N2); ein Bauteil ohne seine Knoten kopiert die Knoten mit
 - Die Zwischenablage gilt auch für andere Projekte und Browser-Tabs
 
+**Phase 7 – Fitting** (fertig)
+
+- Reiter „Fitting“: Messdaten als CSV/Text laden oder einfügen (Trennzeichen, Dezimalkomma, Kopfzeile und Datum/Uhrzeit werden erkannt); „Beispieldaten“ passt zum Beispielprojekt
+- Messspalten Knoten zuordnen (Vergleich) oder als Eingang einer Temperatur-/Wärmestromquelle verwenden (wird als Zeitreihe übernommen); passende Namen werden automatisch zugeordnet
+- Anzupassende Werte ankreuzen, Grenzen optional (sonst Startwert ÷ 10 … × 10); Auswertezeitraum einschränkbar
+- Levenberg-Marquardt im Hintergrund mit Fortschritt und Abbrechen; Ergebnis mit Unsicherheit (± σ), RMSE je Messgröße, Warnungen bei Grenzen und stark korrelierten Parametern, Diagramm Messung / Start / angepasst
+- „Werte übernehmen“ schreibt die Werte in die Bauteile (Strg+Z macht es rückgängig); Messdaten und Zuordnung werden mit dem Projekt gespeichert
+
 ### Bedienung
 
 | Aktion | Wie |

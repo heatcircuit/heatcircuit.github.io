@@ -4,6 +4,7 @@ import { formatDuration, transientToCsv } from '../solver/exportCsv';
 import type { SimIssue } from '../solver/network';
 import type { SteadyResult } from '../solver/steady';
 import { checkTimeSettings, type TransientResult } from '../solver/transient';
+import { FittingPanel } from './FittingPanel';
 import { useProjectStore } from '../store/projectStore';
 import { cancelSimulation, runSimulation } from '../store/simulationActions';
 import { formatNumber } from '../ui/format';
@@ -486,7 +487,7 @@ export function BottomPanel() {
         <div className="tab-body" role="tabpanel">
           {tab === 'sim' && <SimulationTab />}
           {tab === 'results' && <ResultsTab />}
-          {tab === 'fit' && <p className="muted">Parameteranpassung an Messdaten – in Vorbereitung.</p>}
+          {tab === 'fit' && <FittingPanel />}
         </div>
       )}
     </section>

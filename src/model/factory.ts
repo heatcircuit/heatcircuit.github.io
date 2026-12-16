@@ -7,6 +7,8 @@ import {
   type SimulationSettings,
 } from './types';
 
+import { defaultFitting } from './fitting';
+
 let counter = 0;
 
 /** Erzeugt eine eindeutige interne id (nicht der Anzeigename). */
@@ -30,7 +32,7 @@ export function createEmptyProject(title = 'Neues Projekt', now = new Date()): P
     elements: [],
     series: [],
     simulation: defaultSimulation(),
-    fitting: {},
+    fitting: defaultFitting(),
   };
 }
 

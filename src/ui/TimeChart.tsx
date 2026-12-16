@@ -14,7 +14,12 @@ export interface Curve {
   id: string;
   label: string;
   color: string;
-  values: ArrayLike<number>;
+  values: ArrayLike<number | null>;
+  /** Strichmuster, z. B. [6, 4] */
+  dash?: number[];
+  /** Nur Punkte (Messwerte), keine Linie */
+  points?: boolean;
+  width?: number;
 }
 
 export interface TimeUnit {
@@ -89,8 +94,10 @@ export function TimeChart({ times, curves, yLabel, unit, marker, onPick, height 
         ...curves.map((c) => ({
           label: c.label,
           stroke: c.color,
-          width: 2,
-          points: { show: false },
+          width: c.points ? 1 : (c.width ?? 2),
+          dash: c.dash,
+          paths: c.points ? () => null : undefined,
+          points: c.points ? { show: true, size: 4, width: 0, fill: c.color } : { show: false },
           value: (_u: uPlot, v: number | null) => fmt(v),
         })),
       ],
