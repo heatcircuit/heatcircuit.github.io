@@ -2,6 +2,7 @@
  * Formelrechner: Formel wählen, Größen eingeben, Ergebnis prüfen und in das
  * Bauteil übernehmen. Die Eingaben werden am Bauteil gespeichert.
  */
+import { track } from '../analytics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { applyFormula } from '../model/edit';
 import { ELEMENT_INFO, isTwoTerminal, type CircuitElement, type Project } from '../model/types';
@@ -200,6 +201,7 @@ function DialogBody({ el, project, onClose }: { el: CircuitElement; project: Pro
     // 6 gültige Stellen genügen und bleiben in der Tabelle lesbar
     const value = Number(result.value.toPrecision(6));
     commit((d) => applyFormula(d, el.id, ref, value, rad));
+    track('formel', { formel: formula.id });
     setNotice({
       kind: 'info',
       text: nonlinear

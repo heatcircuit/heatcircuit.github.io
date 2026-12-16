@@ -1,3 +1,4 @@
+import { track } from '../analytics';
 import { useEffect, useMemo, useState } from 'react';
 import { ELEMENT_INFO, type Project, type SimulationSettings } from '../model/types';
 import { formatDuration, transientToCsv } from '../solver/exportCsv';
@@ -279,7 +280,10 @@ function TransientResults({ project, result, stale }: { project: Project; result
         </label>
         <button
           type="button"
-          onClick={() => download(`${project.meta.title.trim() || 'ergebnis'}_dynamisch.csv`, transientToCsv(project, result))}
+          onClick={() => {
+            download(`${project.meta.title.trim() || 'ergebnis'}_dynamisch.csv`, transientToCsv(project, result));
+            track('csv-export');
+          }}
           title="Alle Temperaturen und Wärmeströme als CSV (Excel)"
         >
           CSV exportieren

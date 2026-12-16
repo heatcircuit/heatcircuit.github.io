@@ -1,3 +1,4 @@
+import { LegalLinks } from './legal/LegalLinks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, type Viewport } from './editor/Canvas';
 import { validateProject } from './model/validate';
@@ -123,6 +124,7 @@ export function App() {
             )}
           </span>
         )}
+        <LegalLinks />
       </footer>
     </div>
   );

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Editor und Simulator für thermische Widerstandsnetzwerke",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite",

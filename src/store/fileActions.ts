@@ -2,6 +2,7 @@
 import { createEmptyProject } from '../model/factory';
 import { fileNameFor, parseProject, serializeProject } from '../model/fileFormat';
 import { createSampleProject } from '../model/sample';
+import { sizeClass, track } from '../analytics';
 import { useProjectStore } from './projectStore';
 
 const UNSAVED_WARNING = 'Es gibt ungespeicherte Änderungen. Trotzdem fortfahren?';
@@ -14,12 +15,14 @@ export function newProject(): void {
   if (!confirmDiscard()) return;
   useProjectStore.getState().replaceProject(createEmptyProject());
   useProjectStore.getState().setNotice({ kind: 'info', text: 'Neues Projekt angelegt.' });
+  track('neues-projekt');
 }
 
 export function loadSample(): void {
   if (!confirmDiscard()) return;
   useProjectStore.getState().replaceProject(createSampleProject());
   useProjectStore.getState().setNotice({ kind: 'info', text: 'Beispielprojekt geladen.' });
+  track('beispiel-laden');
 }
 
 export function saveProjectToFile(): void {
@@ -35,6 +38,7 @@ export function saveProjectToFile(): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   markSaved();
   setNotice({ kind: 'info', text: `Gespeichert als „${link.download}“.` });
+  track('speichern', { knoten: sizeClass(project.nodes.length) });
 }
 
 export async function openProjectFile(file: File): Promise<void> {
@@ -48,4 +52,5 @@ export async function openProjectFile(file: File): Promise<void> {
   }
   replaceProject(result.project);
   setNotice({ kind: 'info', text: `„${file.name}“ geöffnet.` });
+  track('oeffnen', { knoten: sizeClass(result.project.nodes.length) });
 }

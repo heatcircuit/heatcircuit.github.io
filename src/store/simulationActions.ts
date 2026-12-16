@@ -1,6 +1,7 @@
 import { solveSteady } from '../solver/steady';
 import { solveTransient } from '../solver/transient';
 import type { WorkerRequest, WorkerResponse } from '../solver/worker';
+import { sizeClass, track } from '../analytics';
 import { useProjectStore } from './projectStore';
 
 /** Stationäre Rechnung mit dem aktuellen Projektstand starten. */
@@ -10,6 +11,7 @@ export function runSteady(): boolean {
   if (result.ok) {
     setSimulation({ kind: 'steady', project, result });
     setNotice({ kind: 'info', text: 'Stationäre Lösung berechnet.' });
+    track('simulation', { art: 'stationaer', knoten: sizeClass(project.nodes.length) });
     return true;
   }
   setSimulation({ kind: 'failed', project, issues: result.issues });
@@ -59,6 +61,7 @@ function finish(
   const { setSimulation, setNotice } = useProjectStore.getState();
   if (result.ok) {
     setSimulation({ kind: 'transient', project, result });
+    track('simulation', { art: 'dynamisch', knoten: sizeClass(project.nodes.length) });
     const time = ms === undefined ? '' : ` in ${ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`}`;
     setNotice({ kind: 'info', text: `Dynamische Rechnung fertig (${result.steps.toLocaleString('de-DE')} Schritte${time}).` });
   } else {

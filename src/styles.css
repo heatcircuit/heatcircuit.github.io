@@ -1506,3 +1506,60 @@ label.inline {
 .fit-result .results-grid tr.pick td {
   cursor: pointer;
 }
+
+/* Rechtliches */
+.legal-links {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+.statusbar .notice + .legal-links {
+  margin-left: 0;
+}
+.legal-links button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.legal-links button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.legal-dialog {
+  width: min(680px, 100%);
+}
+.legal-dialog:focus {
+  outline: none;
+}
+.legal-body {
+  overflow: auto;
+  padding: 4px 18px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.legal-body h3 {
+  font-size: 13px;
+  margin: 14px 0 4px;
+}
+.legal-body p,
+.legal-body ul {
+  margin: 0 0 6px;
+}
+.license-text {
+  white-space: pre-wrap;
+  font-size: 11px;
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 4px;
+}
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
