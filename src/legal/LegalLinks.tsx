@@ -169,6 +169,15 @@ function LegalDialog({ page, onClose }: { page: Page; onClose: () => void }) {
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
       if (e.key === 'Escape') onClose();
+      // Strg+A markiert nur den Text des Fensters, nicht die ganze Seite
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && ref.current) {
+        e.preventDefault();
+        const range = document.createRange();
+        range.selectNodeContents(ref.current.querySelector('.legal-body') ?? ref.current);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
